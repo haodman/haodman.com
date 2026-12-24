@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI Image · Five more minutes</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="What test? It starts in five minutes.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI Image · Five more minutes">
+<meta property="og:description" content="What test? It starts in five minutes.">
+<meta property="og:image" content="https://www.haodman.com/dm_canvas/24e/cover.jpg">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="828">
+<meta property="og:image:alt" content="A confused kitten replies in the group chat.">
+<meta property="og:url" content="https://www.haodman.com/dm_canvas/24e/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{display:grid;place-items:center}
+main{display:block;width:100%;width:min(100%,173.91304348vh);width:min(100%,173.91304348dvh);aspect-ratio:40/23;overflow:hidden;position:relative;background:#fafbfc}
+video,img{display:block;width:100%;height:100%;object-fit:contain}
+button{position:absolute;inset:0;display:block;padding:0;border:0;width:100%;height:100%;cursor:pointer;background:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button[hidden]{display:none}
+button:focus-visible{outline:3px solid #256bff;outline-offset:-3px}
+span{position:absolute;bottom:clamp(6px,1.5%,16px);right:clamp(6px,1.5%,16px);width:clamp(32px,3vw,42px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:rgba(15,18,24,.73);color:white;opacity:0;transition:opacity .15s}
+button:focus-visible span,button[data-state="paused"] span{opacity:1}
+span:before{content:"";display:block;width:5px;height:13px;border:solid currentColor;border-width:0 3px}
+button[data-state="paused"] span:before{border:7px solid transparent;border-left:11px solid currentColor;border-right:0;width:0;height:0;margin-left:3px}
+@media(prefers-reduced-motion:reduce){span{transition:none}}
+</style>
+<main aria-label="AI Image · Five more minutes">
+<video muted autoplay loop playsinline webkit-playsinline preload="auto" controls disablepictureinpicture aria-label="聊天中打出 What test? 并发送，问号猫和朋友的回图从手机两侧飞出。" width="1920" height="1104" poster="/dm_canvas/24e/cover.jpg" src="/dm_canvas/24e/five-more-minutes.mp4"></video>
+<button hidden type="button" aria-label="播放动画"><span aria-hidden="true"></span></button>
+</main>
+<script>
+(()=>{
+'use strict';
+const v=document.querySelector('video'),btn=document.querySelector('button');
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let wanted=!motion.matches,inside=true,failed=false;
+v.defaultMuted=true; v.muted=true; v.autoplay=false; v.controls=false;
+btn.hidden=false;
+function indicate(){
+  const paused=v.paused||v.ended;
+  btn.dataset.state=paused?'paused':'running';
+  btn.setAttribute('aria-label',paused?'播放动画':'暂停动画');
+}
+function sync(){
+  if(failed)return;
+  if(!inside||document.hidden||!wanted){v.pause();indicate();return}
+  if(v.paused){const p=v.play(); if(p)p.catch(()=>{if(v.paused)indicate()})}
+}
+function fallback(){
+  if(failed)return;
+  failed=true;btn.hidden=true;
+  const i=new Image();i.alt=v.getAttribute('aria-label');i.src=v.poster;v.replaceWith(i)
+}
+btn.addEventListener('click',()=>{wanted=v.paused;sync()});
+v.addEventListener('error',fallback);
+v.addEventListener('play',indicate);
+v.addEventListener('pause',indicate);
+document.addEventListener('visibilitychange',sync);
+if('IntersectionObserver'in window){
+ const observer=new IntersectionObserver(([entry])=>{inside=entry.isIntersecting;sync()},{threshold:0});
+ observer.observe(v)
+}
+const adapt=()=>{wanted=!motion.matches;sync()};
+if(motion.addEventListener)motion.addEventListener('change',adapt);else motion.addListener(adapt);
+if(v.error)fallback();else{indicate();sync()}
+})();
+</script>
+</html>
