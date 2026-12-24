@@ -29,7 +29,25 @@ main>*{position:absolute;inset:0}
 #scene div,#scene img{display:block;position:absolute;transform-origin:0 0}
 #scene div{width:0;height:0;left:0;top:0}
 #scene img{max-width:none}
-#scene [data-layer="15"]::before{content:"";position:absolute;left:-389px;top:-843px;width:778px;height:1686px;border-radius:96px;background:#edf0f4}
+/* The glass and the feed tint share the DM plane, behind its sharp status icons. */
+#scene [data-layer="15"]::before,#scene [data-layer="15"]::after{
+ content:"";position:absolute;z-index:-1;left:-390px;top:-844px;width:780px
+}
+#scene [data-layer="15"]::before{
+ height:208px;border-radius:96px 96px 0 0;
+ -webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)
+}
+#scene [data-layer="15"]::after{
+ height:1688px;border-radius:96px;
+ background:linear-gradient(to bottom,rgba(237,240,244,0) 145px,#edf0f4 315px)
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ #scene [data-layer="15"]::before{
+  background:radial-gradient(ellipse 144px 108px at 87% 0%,#a9e998,transparent),
+   radial-gradient(ellipse 244px 49px at 53% 0%,#c1f4b7,transparent),
+   radial-gradient(ellipse 92px 44px at 16% 0%,#d5d7d8,transparent),#fff
+ }
+}
 .ready #scene,.start #scene{visibility:visible}
 .start #poster,.loading #poster{display:none}
 .ready #poster{display:none}
@@ -78,7 +96,7 @@ function animate(node,track,key,generate){
 function surface(i,parent=0){
  const {r,t,a}=data[i];
  const p=parent?data[parent].r:[0,0];
- const main=make(parent?bodies[parent]:scene,r[0]-p[0],r[1]-p[1]-(i===14?46:0));
+ const main=make(parent?bodies[parent]:scene,r[0]-p[0],r[1]-p[1]);
  main.dataset.layer=i;
  let body=main;
  if(!parent){
