@@ -1,4 +1,4 @@
-/* 透明单品。x、y 以 1920 × 1080 为基准，angle 单位为度。用正方形透明图片替换 src 可保留原来轨迹。 */
+/* 透明单品。x、y 以 1920 × 1080 为基准，angle 单位为度。替换 src 时使用正方形透明图片，单品会在固定球心缩放。 */
 window.SAItems = {
   "ink-top": { src: "ink-top.webp", scale: 1, x: 0, y: 0, angle: 0 }, // 黑色罗纹背心
   "ink-bag": { src: "ink-bag.webp", scale: 1, x: 0, y: 0, angle: 0 }, // 黑色方手提包
