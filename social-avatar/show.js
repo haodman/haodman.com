@@ -45,7 +45,7 @@ let view=firstView;
 const STEP=5.20, HOLD=4.08, TRAVEL=STEP-HOLD, INTRO=.84;
 const fields=$('field'),words=$('words'),social=$('social'),avatar=$('avatar'),signature=$('signature'),tag=$('tag'),star=$('star');
 const tracks=[]; let active=null, lastActive=-1;
-let time=reduce.matches?0:-INTRO,playing=!reduce.matches,ready=false,frameRequest=0,lastTick=0;
+let time=reduce.matches?(view===11?2*STEP:0):-INTRO,playing=!reduce.matches,ready=false,frameRequest=0,lastTick=0;
 let manual=null, quietTimer, down, reduceNow=reduce.matches, pendingChange=0;
 function setT(n,t){if(n.style.transform!==t)n.style.transform=t}
 function setO(n,num){const o=String(Math.round(clamp(num)*1000)/1000);if(n.style.opacity!==o)n.style.opacity=o}
@@ -130,17 +130,17 @@ function deck(t,d,wave,intro,close,sec,dir){
  const enter=1-intro;
  const offset=960*d-outer*300*Math.sign(d);
  const lift=S(edge),rotation=16*d+near*t.ry-12*lift*Math.sign(d);
- const y=-26*lift+intro*24*(t.k===0?1:-1)+2.5*near*Math.sin(sec*1.37);
+ const y=-26*lift+intro*24*(t.k===0?1:-1)+2.5*near*Math.sin(sec*tau*5/(STEP*4));
  const depth=-42*near-66*lift-outer*70-180*intro;
  const zturn=t.rz*near+lift*Math.sign(d)*3.7+intro*5.2;
  const scale=(1-.25*edge-.16*outer)*(1-.03*intro);
- const yTurn=rotation+intro*26+(close*.81*near)+near*.43*Math.sin(sec*1.27);
+ const yTurn=rotation+intro*26+(close*.81*near)+near*.43*Math.sin(sec*tau*4/(STEP*4));
  const xTurn=t.rx*near+lift*4.8+intro*4;
  const dx=offset-1170*intro;
  setT(t.card,xyz(dx,y,depth)+' rotateX('+xTurn.toFixed(2)+'deg) rotateY('+yTurn.toFixed(2)+'deg)'+rot(zturn)+sc(scale));
  setO(t.card,(1-ramp(outer,.2,.75))*ramp(enter,.025,.43));
  t.card.style.zIndex=String(Math.round(100*near)+1);
- const drift=near*(.8*Math.sin(sec*1.2)+.6);
+ const drift=near*(.8*Math.sin(sec*tau*4/(STEP*4))+.6);
  setT(t.body,'translate(-50%,-50%)'+xyz(-Math.sign(d)*18*lift+drift+close*(t.id==='girl'?89:0)-128*intro,12*intro-3*lift)+sc(1+.025*lift));
  setO(t.shine,Math.max(lift,intro)*.4);
  setT(t.shine,xyz((.5-edge)*960*dir,0));
@@ -159,8 +159,8 @@ function clean(t,old,raw,intro,close,dir){
 }
 
 const sites={
- 8:[[-403.9,172.1,-14],[-375.4,-264.88,-14],[383.6,281.1,14],[429.32,-221.68,16]],
- 11:[[-343.9,172.1,-14],[-328.4,-274.9,-14],[373.6,281.1,14],[429.32,-221.68,16]]
+ 8:[[-403.9,172.1,-14],[-375.4,-264.88,-14],[383.6,281.1,14],[429.32,-246.68,16]],
+ 11:[[-343.9,172.1,-14],[-328.4,-274.9,-14],[373.6,281.1,14],[429.32,-246.68,16]]
 };
 const phases=[.17,1.03,3.4,2.27],delays=[.052,0,.126,.08];
 // Keep the float quiet while the face and hand are near the lens.
@@ -170,10 +170,10 @@ function wardrobe(t,old,p,opening,near,sec,dir){
   const u=old?ramp(p,delay*.52,.252+delay*.52):out((p-.52-delay*.72)/(.473-delay*.72));
   const dis=old?u:1-u,entrance=1-out((1-opening-.22-delay)/(.78-delay));
   const away=clamp(dis+entrance);
-  const drift=(sec*(1.32+.089*i)+phases[i]+.17*t.k);
+  const drift=(sec*tau*(i<2?5:6)/(STEP*4)+phases[i]+.17*t.k);
   const reach=t.k===2&&side<0?(view===8?194:269):t.k===1?142:view===8?100:134;
-  const bx=Math.sin(drift*.81)*5+side*near*reach;
-  const by=Math.sin(drift)*13+Math.sin(drift*2.02)*1.4;
+  const bx=Math.sin(sec*tau*4/(STEP*4)+phases[i])*5+side*near*reach;
+  const by=Math.sin(drift)*13+Math.sin(drift*2)*1.4;
   const xx=x+bx+dir*away*(old&&!entrance?133:-186);
   const yy=y+by-40*S(away)+away*(old&&!entrance?-38:50)+(y<0?-12:14)*near;
   const tilt=a+2.7*Math.sin(drift+.73)+side*away*17;
@@ -199,7 +199,7 @@ function letter(t,next,raw,opening,boost,sec,dir){
  const angle=raw<.46?-73*change:72*change;
  setT(signature,xyz((card?2:4)*pulse+boost*(card?72:211)+32*coming+(card?96:0),(raw<.46?-1:1)*change*35+34*coming+boost*10));
  setT(tag,'rotateX('+(angle+coming*68).toFixed(3)+'deg)'+sc(1-.04*boost));
- setT(star,rot(180*ramp(raw,.1,.97)*dir+coming*103+Math.sin(sec*2.3)*4+boost*26));
+ setT(star,rot(180*ramp(raw,.1,.97)*dir+coming*103+Math.sin(sec*tau*8/(STEP*4))*4+boost*26));
  tag.style.color=(raw<.46?t:next).tone;
  setO(signature,(1-ramp(change,.2,.95))*(1-coming)*(1-crossing));
 }
@@ -297,7 +297,7 @@ function size(){
 function showUI(){
  body.classList.add('show-ui');
  window.clearTimeout(quietTimer);
- if(playing)quietTimer=setTimeout(()=>body.classList.remove('show-ui'),touch.matches?2350:1750);
+ if(playing)quietTimer=setTimeout(()=>body.classList.remove('show-ui'),touch.matches?(innerHeight-innerWidth*9/16>=150?4350:2750):1900);
 }
 function hideUI(){
  body.classList.remove('show-ui');document.activeElement?.blur?.();clearTimeout(quietTimer)
@@ -330,7 +330,8 @@ window.addEventListener('keydown',ev=>{
 });
 $('show').addEventListener('pointermove',ev=>{if(ev.pointerType==='mouse')showUI()});
 $('show').addEventListener('pointerdown',ev=>{
- if(!ev.isPrimary||ev.target.closest('button,#transport'))return;
+ if(ev.target.closest('button,#transport')){clearTimeout(quietTimer);return}
+ if(!ev.isPrimary)return;
  down={x:ev.clientX,y:ev.clientY};ev.currentTarget.setPointerCapture?.(ev.pointerId);
 });
 $('show').addEventListener('pointerup',ev=>{
@@ -339,7 +340,7 @@ $('show').addEventListener('pointerup',ev=>{
  if(Math.abs(x)>36&&Math.abs(x)>Math.abs(y)*1.4){step(x<0?-1:1);hideUI();return}
  if(Math.abs(x)+Math.abs(y)<16)body.classList.contains('show-ui')?hideUI():showUI();
 });
-$('show').addEventListener('pointercancel',()=>down=null);
+$('show').addEventListener('pointercancel',()=>{down=null;if(playing&&body.classList.contains('show-ui'))showUI()});
 $('show').addEventListener('dblclick',event=>{if(event.pointerType!=='touch'&&event.target===$('show')&& !$('expand').hidden)fullscreen()});
 window.addEventListener('hashchange',()=>setView(location.hash==='#11'?11:8));
 window.addEventListener('resize',size);window.visualViewport?.addEventListener('resize',size);
