@@ -137,17 +137,17 @@ function SAWater(image,create,size){
   }
   if(!total)total=1;
   const avg=[R/total,G/total,B/total],lum=.26*avg[0]+.62*avg[1]+.12*avg[2];
-  const norm=Math.min(166,Math.max(82,lum*.65+50));
+  const norm=Math.min(178,Math.max(112,lum*.59+76));
   const col=avg.map(c=>Math.max(18,Math.min(244,Math.round(norm+1.65*(c-lum)))));
   const color='rgba('+col.join(',')+',';
   const tone=create(288,288),ct=tone.getContext('2d'),t=ct.createRadialGradient(144,144,0,144,144,144);
-  for(const [at,opacity]of [[0,.016],[.43,.048],[.63,.143],[.82,.354],[.90,.476],[.94,.398],[1,.12]])t.addColorStop(at,color+opacity+')');
+  for(const [at,opacity]of [[0,.006],[.43,.016],[.63,.062],[.82,.204],[.90,.315],[.94,.222],[1,.06]])t.addColorStop(at,color+opacity+')');
   ct.fillStyle=t;ct.beginPath();ct.arc(144,144,144,0,Math.PI*2);ct.fill();
   if(!SAWater.map||SAWater.map.n!==n){
     const first=new Int32Array(n*n),u=new Float32Array(n*n),v=new Float32Array(n*n);
     for(let y=0,k=0;y<n;y++)for(let x=0;x<n;x++,k++){
       const dx=(x+.5-m)/m,dy=(y+.5-m)/m,rr=dx*dx+dy*dy;
-      const scale=.912+.098*rr+.028*rr*rr*rr;
+      const scale=.966-.085*rr+.169*rr*rr*rr+.037*rr*rr*rr*rr*rr;
       const sx=m-.5+(x+.5-m)*scale,sy=m-.5+(y+.5-m)*scale,ix=Math.floor(sx),iy=Math.floor(sy);
       if(ix<0||ix>=n-1||iy<0||iy>=n-1){first[k]=-1;continue}
       first[k]=4*(iy*n+ix);u[k]=sx-ix;v[k]=sy-iy;

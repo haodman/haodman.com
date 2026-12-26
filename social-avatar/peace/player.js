@@ -15,7 +15,7 @@ function reflect(obj,q){
  const key=first.map((x,i)=>Math.round(x+(second[i]-x)*q.colorMix)).join(',');
  if(obj.key===key)return;
  const c='rgba('+key+',';
- obj.tone.style.backgroundImage='radial-gradient(circle closest-side,'+[[0,.016],[43,.048],[63,.143],[82,.354],[90,.476],[94,.398],[100,.12]].map(([pct,k])=>c+k+') '+pct+'%').join(',')+')';
+ obj.tone.style.backgroundImage='radial-gradient(circle closest-side,'+[[0,.006],[43,.016],[63,.062],[82,.204],[90,.315],[94,.222],[100,.06]].map(([pct,k])=>c+k+') '+pct+'%').join(',')+')';
  obj.key=key;
 }
 for(const [id,config] of Object.entries(SAItems)){
