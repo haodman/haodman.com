@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Social Avatar Closet</title>
+<link rel="icon" href="data:,">
+<script>if(location.pathname.endsWith('/social-avatar')){let b=document.createElement('base');b.href=location.pathname+'/';document.head.append(b)}</script>
+<link rel="preload" href="assets/sans.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/serif.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="show.css">
+</head>
+<body>
+<main id="show" aria-label="Social Avatar Closet">
+  <div id="field" aria-hidden="true">
+    <div id="light"></div>
+    <div id="words"><div id="social">Social</div><div id="avatar">Avatar</div></div>
+    <div id="scenes"></div>
+    <div id="signature"><span id="tag">Closet<span id="star">*</span></span></div>
+    <div id="closet"></div>
+  </div>
+  <h1 class="sr">Social Avatar Closet</h1>
+  <span class="sr" id="help">两种 16 比 9 角色动画。轻点画面显示控制栏，左右滑动切换角色。数字键 1 和 2 切换方案，空格暂停或播放，方向键切换角色，按 F 进入全屏。</span>
+  <div id="transport" role="group" aria-label="放映控制" aria-describedby="help">
+    <button class="version" id="card" aria-pressed="true" title="SA Web08 · 3D 卡片 (1)">08 卡片</button>
+    <button class="version" id="clean" aria-pressed="false" title="SA Web11 · 白底 (2)">11 白底</button>
+    <i></i>
+    <button id="back" aria-label="上一位角色" title="上一位角色 (←)"><svg viewBox="0 0 24 24"><path d="m15.5 5-7 7 7 7"/></svg></button>
+    <button id="play" aria-label="暂停" title="暂停或播放 (空格)"><svg viewBox="0 0 24 24"><path class="stop" d="M8 5.5v13M16 5.5v13"/><path class="go" d="M7 4.5 19 12 7 19.5Z"/></svg></button>
+    <button id="next" aria-label="下一位角色" title="下一位角色 (→)"><svg viewBox="0 0 24 24"><path d="m8.5 5 7 7-7 7"/></svg></button>
+    <button id="expand" aria-label="全屏" title="全屏 (F)" hidden><svg viewBox="0 0 24 24"><path class="enlarge" d="M9 4H4v5M15 4h5v5M4 15v5h5m6 0h5v-5"/><path class="reduce" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button>
+  </div>
+  <div class="sr" role="status" id="status"></div>
+</main>
+<script src="show.js"></script>
+</body>
+</html>
