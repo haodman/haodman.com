@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Social Avatar Closet · One Shot</title>
+<link rel="icon" href="data:,">
+<script>if(location.pathname.endsWith('/peace')){const b=document.createElement('base');b.href=location.pathname+'/';document.head.append(b)}</script>
+<style>
+:root{color-scheme:light;background:#fff;color:#0c0c0c;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}html,body,#review{height:100%;height:100dvh;width:100%;margin:0;overflow:hidden;background:white}
+#review{position:fixed;inset:0;display:grid;place-items:center;touch-action:pan-y pinch-zoom;isolation:isolate;user-select:none;-webkit-user-select:none}
+#stage{position:relative;aspect-ratio:16/9;width:min(100vw,177.77778vh);width:min(100vw,177.77778dvh);background:white;overflow:hidden}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;display:block;background:white}
+video[hidden]{display:none}video::-webkit-media-controls,video::-webkit-media-controls-start-playback-button{display:none!important}
+button,a{font:inherit;color:inherit;border:0;margin:0;padding:0;background:none;border-radius:99px;-webkit-tap-highlight-color:transparent;cursor:pointer;text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #3975cb;outline-offset:4px}
+#touch{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:0}
+#touch:focus-visible{outline-offset:-4px}
+#bar{position:absolute;z-index:4;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));translate:-50% 0;display:flex;align-items:center;gap:4px;font-weight:520;font-size:13px;color:#121213;padding:4px;border:1px solid #16181d0c;border-radius:100px;white-space:nowrap;background:rgba(245,245,246,.91);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:inset 0 0 0 1px #fff5,0 2px 12px #07070806;transition:opacity .18s,transform .2s}
+#bar button{min-width:44px;height:44px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:8px;line-height:1;transition:background-color .16s,color .16s}
+#bar [aria-pressed=true]{background:#151518;color:white}#bar .letter{font:600 12px/1 Arial,sans-serif}
+#bar svg{height:18px;width:18px;fill:currentColor}
+#bar #rate{font:550 14px/1 -apple-system,BlinkMacSystemFont,sans-serif;min-width:48px;padding:0 8px;font-variant-numeric:tabular-nums}
+#bar #wide{padding:0}
+#review:not(.playing) .pause,#review.playing .play,.wide .expand,#review:not(.wide) .shrink{display:none}
+#review.quiet.playing #bar:not(:focus-within){opacity:0;transform:translateY(8px);pointer-events:none}
+#review.quiet.playing #touch{cursor:none}
+#fallback{position:absolute;bottom:calc(92px + env(safe-area-inset-bottom));font-size:14px;padding:12px 20px;background:#191919;color:white}
+#fallback[hidden]{display:none}
+@media(hover:hover){#bar button:hover:not([aria-pressed=true]){background:#e6e6e8}}
+@media(max-height:540px) and (orientation:landscape){#bar{bottom:max(8px,env(safe-area-inset-bottom,0px));scale:.9;transform-origin:bottom center}}
+@media(max-aspect-ratio:4/3){#bar{top:min(calc(100dvh - 68px - env(safe-area-inset-bottom,0px)),calc(50% + min(28.125vw,38dvh) + 28px));bottom:auto}#review.quiet.playing #bar:not(:focus-within){opacity:1;transform:none;pointer-events:auto}#review.quiet.playing #touch{cursor:pointer}}
+@media(max-width:384px){#bar{font-size:12px}#bar button{padding:0 8px;gap:4px}#bar [data-cut] .letter{display:none}}
+@media(max-width:300px){#bar #wide{display:none}}
+@media(prefers-reduced-motion:reduce){#bar,#bar button{transition:none}}
+</style>
+</head>
+<body>
+<main id="review" aria-label="Social Avatar Closet 单人换装">
+ <div id="stage">
+  <video muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="先换裤靴，再穿上夹克、戴上报童帽，伸手比耶换成蓝调学院装" data-video="hybrid"></video>
+  <video hidden muted loop playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback aria-label="甩发切换冷都女造型，收手时切到蓝调学院装" data-video="match"></video>
+  <button id="touch" type="button" aria-label="播放换装短片"></button>
+ </div>
+ <nav id="bar" aria-label="切换版本和控制播放">
+  <button type="button" id="toggle" aria-label="播放" title="播放或暂停 · 空格"><svg aria-hidden="true" viewBox="0 0 20 20"><path class="pause" d="M4 3h4v14H4zM12 3h4v14h-4z"/><path class="play" d="M5 2 18 10 5 18Z"/></svg></button>
+  <button type="button" data-cut="hybrid" aria-pressed="true"><span class="letter">A</span>逐件上身</button>
+  <button type="button" data-cut="match" aria-pressed="false"><span class="letter">B</span>整套切换</button>
+  <button type="button" id="rate" title="播放速度" aria-label="切换到半速播放">1×</button>
+  <button type="button" id="wide" title="全屏 · F" aria-label="全屏"><svg aria-hidden="true" viewBox="0 0 20 20"><path class="expand" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" d="M3 8V3H8M12 3H17V8M17 12V17H12M8 17H3V12"/><path class="shrink" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" d="M8 3V8H3M17 8H12V3M12 17V12H17M3 12H8V17"/></svg></button>
+ </nav>
+ <a hidden id="fallback" href="hybrid.mp4">直接打开视频 ↗</a>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), stage=$('#stage'),root=$('#review'),toggle=$('#toggle'),touch=$('#touch'),bar=$('#bar'),rate=$('#rate'),wide=$('#wide'),fallback=$('#fallback');
+const clips=Object.fromEntries(Array.from(document.querySelectorAll('video'),v=>[v.dataset.video,v]));
+const modes=[...document.querySelectorAll('button[data-cut]')],reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let current,playing=false,speed=1,timer=0,resume=false,press=null,ignore=false,ver=0;
+function visible(ms=2300){clearTimeout(timer);root.classList.remove('quiet');timer=setTimeout(()=>{if(playing)root.classList.add('quiet')},ms)}
+function ui(running){
+ playing=running;root.classList.toggle('playing',running);
+ toggle.setAttribute('aria-label',running?'暂停':'播放');
+ touch.setAttribute('aria-label',running?'暂停换装短片':'播放换装短片');
+ if(!running)visible();
+}
+function start(){
+ const v=current;
+ v.defaultMuted=true;v.muted=true;v.playbackRate=speed;
+ const p=v.play();if(p)p.catch(err=>{if(current!==v||err.name==='AbortError')return;ui(false);if(err.name==='NotSupportedError')fallback.hidden=false});
+}
+function pause(){current.pause();ui(false)}
+function flip(){if(current.paused)start();else pause();visible()}
+function choose(k,initial=false){
+ if(!clips[k]||current===clips[k])return;
+ const old=current,pos=initial?0:old.currentTime,play=initial?!reduced.matches:!old.paused;const id=++ver;
+ current=clips[k];root.dataset.cut=k;fallback.hidden=true;fallback.href=k+'.mp4';
+ if(old)old.pause();for(const v of Object.values(clips))v.hidden=v!==current;
+ current.hidden=false;current.preload='auto';current.playbackRate=speed;
+ current.defaultMuted=true;current.muted=true;
+ if(!current.getAttribute('src')){current.poster=k+'.webp';current.src=k+'.mp4'}
+ const seek=()=>{if(ver===id&&Math.abs(current.currentTime-pos)>.02)current.currentTime=pos};
+ if(current.readyState)seek();else current.addEventListener('loadedmetadata',seek,{once:true});
+ modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cut===k)));
+ if(!initial){let u=new URL(location.href);u.searchParams.set('cut',k);try{history.replaceState(null,'',u)}catch{}}
+ if(play)start();else ui(false);
+ visible(initial?2450:1700);
+}
+Object.values(clips).forEach(v=>{
+ v.onplaying=()=>{if(v===current){const fresh=!playing;ui(true);fallback.hidden=true;if(fresh)visible(1800)}};
+ v.onpause=()=>{if(v===current)ui(false)};
+ v.onerror=()=>{if(v===current){ui(false);fallback.hidden=false}};
+ v.onloadeddata=()=>{if(v===current){root.dataset.ready='true';document.body.classList.add('ready')}};
+});
+modes.forEach(b=>b.onclick=()=>choose(b.dataset.cut));toggle.onclick=flip;rate.onclick=()=>{speed=speed===1?.5:1;current.playbackRate=speed;rate.textContent=speed===1?'1×':'½×';rate.setAttribute('aria-label',speed===1?'切换到半速播放':'恢复正常播放速度');visible()};
+const full=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const track=()=>{root.classList.toggle('wide',full());wide.setAttribute('aria-label',full()?'退出全屏':'全屏');visible(950)};
+async function enlarge(){try{if(full()){await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+ else if(root.requestFullscreen||root.webkitRequestFullscreen)await (root.requestFullscreen||root.webkitRequestFullscreen).call(root);
+ else if(current.webkitEnterFullscreen)current.webkitEnterFullscreen()}catch{if(current.webkitEnterFullscreen)try{current.webkitEnterFullscreen()}catch{}}}
+if(!root.requestFullscreen&&!root.webkitRequestFullscreen&&!clips.hybrid.webkitEnterFullscreen)wide.style.display='none';
+wide.onclick=enlarge;document.addEventListener('fullscreenchange',track);document.addEventListener('webkitfullscreenchange',track);
+touch.onclick=e=>{if(ignore&&e.detail){ignore=false;return}flip()};
+touch.onpointerdown=e=>{if(e.isPrimary){press=[e.clientX,e.clientY];ignore=false;touch.setPointerCapture(e.pointerId)}};
+touch.onpointercancel=()=>{press=null};
+touch.onpointerup=e=>{if(!press||!e.isPrimary)return;const dx=e.clientX-press[0],dy=e.clientY-press[1];press=null;if(Math.abs(dx)>44&&Math.abs(dx)>Math.abs(dy)*1.5){ignore=true;choose(current===clips.hybrid?'match':'hybrid')}};
+bar.addEventListener('click',e=>{if(e.detail&&document.activeElement instanceof HTMLButtonElement)document.activeElement.blur()});
+root.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')visible()});
+root.addEventListener('focusin',()=>visible());root.addEventListener('click',e=>{if(e.target===root)visible()});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey)return;
+ const k=e.key.toLowerCase();if(k===' '&&e.target.closest('button'))return;
+ if(k===' '||k==='k')flip();else if(k==='a'||k==='1')choose('hybrid');else if(k==='b'||k==='2')choose('match');
+ else if(k==='f')enlarge();else if(k==='arrowleft'||k==='arrowright'){pause();current.currentTime=((Math.round(current.currentTime*24)+(k==='arrowleft'?-1:1)+144)%144+.03)/24}
+ else return;e.preventDefault();visible();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){resume=!current.paused;current.pause()}else if(resume){resume=false;start()}});
+reduced.addEventListener?.('change',()=>{if(reduced.matches)pause()});
+choose(new URL(location.href).searchParams.get('cut')==='match'?'match':'hybrid',true);
+</script>
+</body>
+</html>
