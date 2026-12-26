@@ -7,13 +7,34 @@ const apple=/AppleWebKit/.test(navigator.userAgent)&&(!/Chrome|Chromium|Edg\//.t
 const codec=apple?'mov':'webm';
 let seen=new Set(),last=-1,tint='',lens='',point,block=false,restore=false,started=false,hideTimer;
 const n=x=>Math.round(x*1e5)/1e5;
+const make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const res=Math.min(640,Math.max(256,Math.ceil(Math.min(innerWidth,innerHeight*16/9)*Math.min(3,devicePixelRatio)*.14/64)*64));
+const neutral=[120,120,120];
+function reflect(obj,q){
+ const first=items.get(q.prev)?.color||neutral,second=items.get(q.next)?.color||neutral;
+ const key=first.map((x,i)=>Math.round(x+(second[i]-x)*q.colorMix)).join(',');
+ if(obj.key===key)return;
+ const c='rgba('+key+',';
+ obj.tone.style.backgroundImage='radial-gradient(circle closest-side,'+[[0,.016],[43,.048],[63,.143],[82,.354],[90,.476],[94,.398],[100,.12]].map(([pct,k])=>c+k+') '+pct+'%').join(',')+')';
+ obj.key=key;
+}
 for(const [id,config] of Object.entries(SAItems)){
- const shape=document.createElement('div'),ball=document.createElement('i'),image=new Image();
+ const shape=document.createElement('div'),ball=document.createElement('i'),image=new Image(),tone=document.createElement('b'),shine=document.createElement('u');
  shape.className='piece';shape.dataset.item=id;shape.hidden=true;shape.setAttribute('aria-hidden','true');
- image.alt='';image.draggable=false;image.decoding='sync';image.fetchPriority=id.startsWith('ink-')?'high':'auto';
- image.onload=()=>{shape.style.visibility='visible'};image.onerror=()=>{shape.style.visibility='hidden'};
+ image.alt='';image.draggable=false;image.decoding='async';image.fetchPriority=id.startsWith('ink-')?'high':'auto';
+ const obj={shape,ball,image,tone,shine,config,color:neutral,warped:null};
+ shape.append(ball,tone,image,shine);stage.insertBefore(shape,portrait);items.set(id,obj);
+ image.onload=()=>{
+   try{
+     const {layer,col}=SAWater(image,make,res);
+     obj.warped?.remove();obj.warped=layer;layer.style.cssText=image.style.cssText;shape.insertBefore(layer,shine);
+     image.hidden=true;obj.color=col;shape.dataset.color=col.join(',');
+   }catch{obj.warped?.remove();image.hidden=false;obj.warped=null;obj.color=neutral}
+   shape.style.visibility='visible';
+   if(last>=0&&seen.has(id))paint(last,true);
+ };
+ image.onerror=()=>{shape.style.visibility='hidden'};
  image.src=config.src;image.decode?.().catch(()=>{});
- shape.append(ball,image);stage.insertBefore(shape,portrait);items.set(id,{shape,ball,image,config});
 }
 function paint(f,force=false){
  const frame=Math.min(COUNT-1,Math.max(0,Math.round(f)));
@@ -30,14 +51,17 @@ function paint(f,force=false){
  const active=new Set();
  for(const q of s.items){
    const obj=items.get(q.id);if(!obj||obj.config.visible===false)continue;
-   const {shape,ball,image,config}=obj;
+   const {shape,shine,image,config,warped}=obj;
    if(!seen.has(q.id)||force){
-     shape.style.cssText='left:'+n(q.x/19.2)+'%;top:'+n(q.y/10.8)+'%;width:'+n(q.disc/19.2)+'%;visibility:'+(image.complete&&image.naturalWidth?'visible':'hidden');
-     image.style.left=n(50+100*config.x/q.disc)+'%';image.style.top=n(50+100*config.y/q.disc)+'%';
-     image.style.transform='translate(-50%,-50%) rotate('+n(q.rotation+config.angle)+'deg)';
+     shape.style.cssText='left:'+n(q.x/19.2)+'%;top:'+n(q.y/10.8)+'%;width:'+n(q.disc/19.2)+'%;visibility:'+(warped||image.complete&&image.naturalWidth?'visible':'hidden');
+     for(const el of [image,warped])if(el){
+       el.style.left=n(50+100*config.x/q.disc)+'%';el.style.top=n(50+100*config.y/q.disc)+'%';
+       el.style.transform='translate(-50%,-50%) rotate('+n(q.rotation+config.angle)+'deg)';
+     }
    }
-   ball.style.transform='translate(-50%,-50%) scale('+n(q.ball)+')';ball.style.opacity=q.strength;
-   image.style.width=n(100*q.side*config.scale/q.disc)+'%';image.style.opacity=q.opacity;
+   reflect(obj,q);shape.style.transform='translate(-50%,-50%) scale('+n(q.ball)+')';
+   shine.style.transform='translate(-50%,-50%) rotate('+n(q.shine)+'deg)';
+   for(const el of [image,warped])if(el){el.style.width=n(100*q.side*config.scale/q.disc/q.ball)+'%';el.style.opacity=q.opacity}
    shape.hidden=false;active.add(q.id);
  }
  for(const k of seen)if(!active.has(k))items.get(k).shape.hidden=true;
@@ -131,4 +155,5 @@ paint(0);current.defaultMuted=true;current.muted=true;current.playsInline=true;
 current.src='cast.'+codec;
 if(!reduced.matches&&!window.SAEdit)play();else current.load();
 ui();
+
 

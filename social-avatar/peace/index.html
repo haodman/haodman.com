@@ -25,10 +25,12 @@ video,#portrait{z-index:4;object-fit:fill;background:transparent}
 video{opacity:0}
 video.ready{opacity:1}
 video::-webkit-media-controls,video::-webkit-media-controls-start-playback-button{display:none!important}
-.piece{z-index:3;aspect-ratio:1;transform:translate(-50%,-50%)}
-.piece img,.piece i{display:block;position:absolute;left:50%;top:50%;aspect-ratio:1;transform-origin:center}
-.piece img{object-fit:contain}
-.piece i{width:100%;height:100%;transform:translate(-50%,-50%);background:radial-gradient(ellipse closest-side,rgba(46,46,53,.106),rgba(46,46,53,.094) 58%,rgba(46,46,53,.077) 76%,rgba(46,46,53,.046) 87%,rgba(46,46,53,.015) 95%,rgba(46,46,53,0) 100%)}
+.piece{z-index:3;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;isolation:isolate}
+.piece img,.piece canvas,.piece i,.piece b,.piece u{display:block;position:absolute;left:50%;top:50%;aspect-ratio:1;transform:translate(-50%,-50%);transform-origin:center}
+.piece img,.piece canvas{object-fit:contain}
+.piece i,.piece b,.piece u{width:100%;height:100%;background-size:100% 100%;background-repeat:no-repeat}
+.piece i{background-image:url('water.webp')}
+.piece u{background-image:url('glint.webp')}
 button{font:inherit;border:none;padding:0;margin:0;color:inherit;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:2px solid #316ee4;outline-offset:0}
 #touch{position:absolute;z-index:6;display:block;outline-offset:-4px;touch-action:pan-y pinch-zoom}
@@ -50,7 +52,7 @@ button:focus-visible{outline:2px solid #316ee4;outline-offset:0}
    <div id="halo" aria-hidden="true"></div>
    <svg id="type" viewBox="0 0 1920 1080" role="img" aria-label="Social Avatar Closet"><path/><path/><path/><path/></svg>
    <img id="portrait" alt="" fetchpriority="high" src="first-look.webp">
-   <video id="film" muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="比耶女生从黑裙换成皮衣长裤，再换蓝色针织衫和格裙。随后八位角色从右向左依次入场。"></video>
+   <video id="film" muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="比耶女生从黑裙换成皮衣长裤，再换蓝色针织衫和格裙。红发男生从右边入场，近距离看向镜头，换上条纹毛衣和工装裤，拎包自拍。两个人各展示五秒。"></video>
    <button type="button" id="touch" aria-label="播放动画" aria-keyshortcuts="Space K ArrowLeft ArrowRight"></button>
   </div>
   <button type="button" id="sound" aria-pressed="false" aria-label="开启声音" aria-keyshortcuts="M">
@@ -67,3 +69,4 @@ button:focus-visible{outline:2px solid #316ee4;outline-offset:0}
 <script src="runway.js"></script>
 <script src="player.js"></script>
 </body></html>
+
