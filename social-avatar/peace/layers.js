@@ -11,7 +11,13 @@
     shape.className='piece';shape.dataset.item=id;shape.hidden=true;
     shape.setAttribute('aria-hidden','true');image.alt='';image.draggable=false;
     image.fetchPriority=id.startsWith('ink-')?'high':'auto';
-    image.decoding='async';image.src=opt.src;
+    // Decode while the piece is offstage. A fast seek can expose it immediately.
+    image.decoding='sync';
+    shape.style.visibility='hidden';
+    image.onload=()=>{shape.style.visibility='visible'};
+    image.onerror=()=>{shape.style.visibility='hidden'};
+    image.src=opt.src;
+    image.decode?.().catch(()=>{});
     shape.append(disc,image);root.insertBefore(shape,glint);
     items.set(id,{shape,disc,image,opt});
   }
@@ -43,7 +49,7 @@
       if(opt.visible===false)continue;
       const {side,disc:d,strength,shadow}=S.size(p,s.frame);
       const w=side*opt.scale;visible.add(p.id);
-      shape.style.cssText='left:'+px(p.x+opt.x)+';top:'+py(p.y+opt.y)+';width:'+px(w)+';z-index:'+(p.z>0?'5':'3')+';opacity:'+n(p.opacity)+';transform:translate(-50%,-50%) rotate('+n(p.rotation+opt.angle)+'deg) scaleX('+n(p.scaleX)+')';
+      shape.style.cssText='visibility:'+(image.complete&&image.naturalWidth?'visible':'hidden')+';left:'+px(p.x+opt.x)+';top:'+py(p.y+opt.y)+';width:'+px(w)+';z-index:'+(p.z>0?'5':'3')+';opacity:'+n(p.opacity)+';transform:translate(-50%,-50%) rotate('+n(p.rotation+opt.angle)+'deg) scaleX('+n(p.scaleX)+')';
       disc.style.width=n(100*d/w)+'%';disc.style.opacity=strength;
       image.style.filter=shadow>.001?'drop-shadow(0 .26cqw .31cqw rgba(4,4,5,'+n(.13*shadow)+'))':'none';
       shape.hidden=false;
@@ -55,7 +61,10 @@
   }
   function update(id,opt){
     const p=items.get(id);if(!p)throw new Error('Unknown piece '+id);
-    if(opt.src && opt.src!==p.opt.src)p.image.src=opt.src;
+    if(opt.src && opt.src!==p.opt.src){
+      p.image.src=opt.src;
+      p.image.decode?.().catch(()=>{});
+    }
     Object.assign(p.opt,opt);
     paint(root.dataset.track,Number(root.dataset.frame),true);
   }
