@@ -1,10 +1,11 @@
-// D's music/sound and playback clock always come from its original movie.
-// Only the transparent foreground is replaced at the matched peace sign.
+// The web edit already switches outfits in the primary movie at frame 69.
+// Editable local takes still use a separate transparent blue foreground.
 (() => {
   'use strict';
   const change=window.Closet.shots.find(s=>s.change)?.change;
   if(!change)return;
   const cut=change.frame/change.fps;
+  const joined=Delivery.oneTake;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const blue=document.createElement('video');
   blue.className='outfit-film';blue.preload='auto';blue.defaultMuted=true;blue.muted=true;
@@ -24,7 +25,7 @@
   function warm(){
     if(!host||warmed)return;
     warmed=true;
-    Delivery.setVideo(blue,'D-blue',host.profile);
+    if(!joined)Delivery.setVideo(blue,'D-blue',host.profile);
     clothes=Water.prepare(window.Closet.looks[change.look],host.profile);
     Optics.prepare('D-blue',0,host.profile);
     if(!reduced.matches)Trails.prepare('D-blue');
@@ -37,7 +38,8 @@
       clothes=null;
     }
     if(!shot.change)return;
-    host=slot;slot.el.append(blue);
+    host=slot;
+    if(!joined)slot.el.append(blue);
     const watch=(_,meta)=>{
       if(host!==slot)return;
       if(active()&&!slot.film.seeking&&!slot.film.paused)update(meta.mediaTime);
@@ -68,10 +70,18 @@
   }
   function update(t,seek=false){
     if(!active()||host.film.seeking)return;
-    if(t>=(Delivery.remote ? .32 : .72))warm();
+    if(t>=(joined ? .93 : Delivery.remote ? .32 : .72))warm();
     if(t<cut-.0001){
       pendingSeek=false;
       if(flipped&&(seek||t<cut-.09)){rewind();Water.paint(host.clothes);}
+      return;
+    }
+    if(joined){
+      if(!flipped){
+        flipped=true;host.el.classList.add('changed');
+        Water.paint(clothes);
+        if(!seek){glint();window.Lettering?.wink();}
+      }
       return;
     }
     if(blue.error||blue.readyState<2||blue.seeking){pendingSeek||=seek||!flipped;return;}
@@ -89,6 +99,7 @@
     start();
   }
   function hold(){
+    if(joined)return;
     if(host){blue.pause();if(flipped)pendingSeek=true;}
   }
   function align(){

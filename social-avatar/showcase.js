@@ -164,11 +164,15 @@
   }
   // Preparing a movie lays out one immutable rectangle. All subsequent movement
   // is on its parent, only during a hand-off, with no per-frame fitting.
-  function prepare(slot,i,force=false){
+  function prepare(slot,i,force=false,automatic=false){
     const {box,still,film}=slot,shot=shots[i];
+    if(!force&&slot.i===i&&slot.release){slot.release();return;}
     if(!force&&slot.i===i&&!film.error&&film.currentTime<.01&&!film.ended)return;
+    slot.release=null;
     slot.i=i;
-    slot.profile=Delivery.next;
+    slot.monitor=automatic;
+    slot.profile=Delivery.profileFor(shot.key);
+    slot.el.classList.toggle('one-take',!!shot.change&&Delivery.oneTake);
     film.pause();film.muted=true;
     box.classList.remove('ready');
     place(box,shot);
@@ -178,8 +182,27 @@
     // second costume movie and the next actor all in the same paint.
     film.setAttribute('aria-label',caption(shot));
     slot.picture=new Promise(resolve=>{slot.resolve=resolve;});
-    Delivery.setVideo(film,shot.key,slot.profile);
+    const probe=automatic&&Delivery.checkLook(shot.key,slot.profile);
+    const began=performance.now();
+    if(!probe)Delivery.setVideo(film,shot.key,slot.profile);
     slot.clothes=Water.prepare(looks[shot.look],slot.profile);
+    if(probe){
+      const launch=()=>{
+        if(slot.release!==launch)return;
+        slot.release=null;clearTimeout(timer);
+        // The wardrobe may finish decoding after the visitor has left the
+        // stage. Resume will schedule this spare again if it is still next.
+        if((away()||!running)&&slot.i!==target){
+          slot.i=-1;slot.monitor=false;return;
+        }
+        slot.profile=Delivery.afterLook(shot.key,slot.profile,slot.clothes,began);
+        box.dataset.quality=slot.profile;
+        Delivery.setVideo(film,shot.key,slot.profile);
+      };
+      slot.release=launch;
+      const timer=setTimeout(launch,window.closetStoreReady?350:840);
+      slot.clothes.ready.then(launch);
+    }
     const ready=slot.resolve;
     clearTimeout(slot.poster);
     still.removeAttribute('src');
@@ -192,15 +215,32 @@
     if(!motion.matches)Trails.prepare(shot.key);
     window.Costume?.prime(slot,shot);
   }
+  let forecast;
   function nextUp(){
     const next=ahead(current.i);
-    preloadAt=spare().i===next&&!spare().film.error&&spare().film.currentTime<.01?
+    forecast=Delivery.rate;
+    preloadAt=spare().i===next&&(spare().release||!spare().film.error&&spare().film.currentTime<.01)?
       Infinity:seconds-Delivery.lead(shots[next].key,seconds);
   }
   function prefetch(t){
-    if(away()||t<preloadAt||holding||target!==current.i)return;
+    if(holding||target!==current.i||away())return;
+    if(preloadAt===Infinity){
+      const slot=spare();
+      if(!slot.monitor||slot.release||slot.i!==ahead(current.i))return;
+      const tier=Delivery.rescue(slot.film,seconds-t);
+      if(tier){
+        slot.monitor=false;
+        slot.profile=slot.box.dataset.quality=tier;
+        slot.box.classList.remove('ready');
+        slot.picture=new Promise(resolve=>{slot.resolve=resolve});
+        Delivery.setVideo(slot.film,shots[slot.i].key,tier);
+      }
+      return;
+    }
+    if(Delivery.rate!==forecast)nextUp();
+    if(t<preloadAt||!Delivery.canQueue(current.film,seconds))return;
     preloadAt=Infinity;
-    prepare(spare(),ahead(current.i));
+    prepare(spare(),ahead(current.i),false,true);
   }
   function icon(button,name,title){
     button.querySelector('use').setAttribute('href','#'+name);
@@ -270,9 +310,10 @@
     if(token===generation&&running&&!away())clock();
   }
   function pause(){
-    running=false;current.film.pause();window.Costume?.hold();stopClock();settle();sync();
+    running=false;current?.film.pause();window.Costume?.hold();stopClock();settle();sync();
   }
   function resume(){
+    if(!current){running=true;updateVisibility();return;}
     if(current.film.error){go(current.i,1,false,true);return;}
     running=true;sync();play();nextUp();
   }
@@ -379,7 +420,7 @@
       other.el.setAttribute('aria-hidden','true');
       other.box.removeAttribute('id');other.film.removeAttribute('id');
     }
-    current=slot;seconds=shots[slot.i].duration;holding=false;
+    current=slot;slot.monitor=false;seconds=shots[slot.i].duration;holding=false;
     Delivery.select(slot.profile);
     slot.el.classList.add('current');
     slot.el.removeAttribute('aria-hidden');slot.box.id='source';slot.film.id='film';
@@ -397,14 +438,17 @@
         Water.paint(slot.clothes,waited<delay+115?direction:0,Math.max(0,delay-waited));
       });
       if(slot.film.error){failure(slot);return;}
-      if(running){play();nextUp();}
+      const reserve=!old&&running&&Delivery.bufferOpening(slot.film);
+      if(reserve)reserve.then(()=>{if(token===generation&&running&&!away()){play();nextUp();}});
+      else if(running){play();nextUp();}
     };
     if(!old){
       Water.paint(slot.clothes);
       if(!motion.matches){
         slot.el.classList.add('waiting-for-entrance');
-        const ready=Promise.all([slot.picture,window.Lettering?.ready||document.fonts.ready]);
-        Promise.race([ready,new Promise(resolve=>setTimeout(resolve,900))]).then(()=>{
+        const timeout=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+        Promise.all([Promise.race([slot.picture,timeout(Delivery.oneTake?2600:900)]),
+          Promise.race([window.Lettering?.ready||document.fonts.ready,timeout(900)])]).then(()=>{
           if(token===generation&&slot.el.classList.contains('waiting-for-entrance'))enter();
         });
         return;
@@ -437,7 +481,10 @@
     prepare(next,i,force);
     clearTimeout(next.poster);
     if(!next.box.classList.contains('ready')){
-      next.poster=setTimeout(next.loadPoster,old?750:490);
+      // Under a 1 Mbps cap the regular poster would race the first frame
+      // for 45 KB, often finishing after the movie is already visible.
+      const slow=Delivery.rate>0&&Delivery.rate<1.5;
+      next.poster=setTimeout(next.loadPoster,old?750:Delivery.oneTake?(slow?1950:910):490);
     }
     const enter=()=>activate(next,old,dir,natural,token,rapid);
     if(!old||next.box.classList.contains('ready')||next.film.error||
@@ -467,7 +514,8 @@
   },true);
   sound.addEventListener('click',()=>{
     wantsSound=blocked||!wantsSound;blocked=false;
-    current.film.muted=!wantsSound;sync();
+    if(current)current.film.muted=!wantsSound;
+    sync();
     if(running)play();
   });
   toggle.addEventListener('click',()=>running?pause():resume());
@@ -532,7 +580,12 @@
   measureActions();
   const layoutObserver=new ResizeObserver(measureActions);
   for(const node of [root,$('stage'),$('sections'),dock])layoutObserver.observe(node);
-  updateVisibility();
+  // Do not block the title, navigation or non-WebKit first paint on cache
+  // startup. Fall through promptly if storage is unavailable.
+  if(window.closetStoreReady&&!navigator.serviceWorker?.controller&&!away()){
+    Promise.race([window.closetStoreReady,new Promise(resolve=>setTimeout(resolve,155))])
+      .then(()=>{if(!current)updateVisibility()});
+  }else updateVisibility();
   measureRail();
   new ResizeObserver(measureRail).observe(letters);
   requestAnimationFrame(()=>dock.classList.add('live'));

@@ -222,7 +222,7 @@ video::-webkit-media-controls,video::-webkit-media-controls-start-playback-butto
 }
 .outfit-film{position:absolute;object-fit:contain;background:transparent;pointer-events:none;opacity:0}
 .actor.changed .outfit-film{opacity:1}
-.actor.changed .source{opacity:0}
+.actor.changed:not(.one-take) .source{opacity:0}
 /* The center transmits the live figure. A second, wider image only appears
    inside the water wall. Both sit behind the unwarped garment and highlights. */
 .world,.environment{position:absolute;display:none;pointer-events:none}

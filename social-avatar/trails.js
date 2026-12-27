@@ -1,11 +1,11 @@
-// Animate just a small, precomputed alpha silhouette behind the untouched
-// foreground movie. No full-screen filter or readback from a 4K frame.
+// One small silhouette behind the untouched movie. On the web, take it from
+// the decoded foreground. Offline previews can also use the prepared sheets.
 (() => {
   'use strict';
-  const clips=window.TrailClips;
+  const clips=window.TrailClips, bounds=window.TrailBounds;
   const cache=new Map(),jobs=new Set();
   function load(key,sheet=0){
-    const file=clips[key]?.sheets[sheet];
+    const file=clips?.[key]?.sheets[sheet];
     if(!file)return;
     if(cache.has(file)){
       const cached=cache.get(file);
@@ -30,23 +30,56 @@
     }
     return frames[lo];
   }
+  function liveMask(slot,film,area,exit){
+    const [px,py,pw,ph]=window.Closet.shots[slot.i].place;
+    const [x,y,w,h]=area;
+    const mask=document.createElement('canvas');
+    mask.width=Math.ceil(w*.68);mask.height=Math.ceil(h*.68);
+    const paint=mask.getContext('2d');
+    const sx=mask.width/w,sy=mask.height/h;
+    let last=-1;
+    return ()=>{
+      // No getImageData, no extra decoder. The four impressions share
+      // one small colorized texture. Reuse it between actual video frames.
+      const src=film.readyState>=2&&film.videoWidth?film:slot.still;
+      const n=src===film?film.getVideoPlaybackQuality?.().totalVideoFrames??Math.round(film.currentTime*60)+1:0;
+      if(last>=0&&(exit||last===n))return mask;
+      if(src!==film&&!src.naturalWidth)return;
+      paint.globalCompositeOperation='source-over';
+      paint.clearRect(0,0,mask.width,mask.height);
+      paint.drawImage(src,(px-x)*sx,(py-y)*sy,pw*sx,ph*sy);
+      paint.globalCompositeOperation='source-in';
+      paint.fillStyle='#f4b6fb';
+      paint.fillRect(0,0,mask.width,mask.height);
+      last=n;
+      return mask;
+    };
+  }
   function mount(slot,dir,animation,mode){
     const blue=slot.el.classList.contains('changed');
     const tag=slot.box.dataset.key+(blue?'-blue':'');
-    const film=blue?slot.el.querySelector('.outfit-film'):slot.film;
-    const clip=clips[tag];
-    if(!film||!clip)return;
-    const {frames}=clip;
+    const joined=blue&&slot.el.classList.contains('one-take');
+    const film=blue&&!joined?slot.el.querySelector('.outfit-film'):slot.film;
+    const change=joined&&window.Closet.shots[slot.i].change;
+    const offset=change?change.frame/change.fps:0;
+    const clip=clips?.[tag];
+    const live=bounds?.[tag];
+    if(!film||(!clip&&!live))return;
     const exit=mode==='exit',intro=mode==='intro';
-    const frozen=find(frames,film.currentTime),frameList=exit?[frozen]:frames.filter(f=>f.t<=.54);
-    const tile=load(tag,exit?frozen.r[0]:0);
-    if(!tile)return;
+    const area=live?.[exit?1:0];
+    const stamp=area&&liveMask(slot,film,area,exit);
+    const frames=area?[{t:0,r:[0,0,0,Math.ceil(area[2]*.68),Math.ceil(area[3]*.68),...area]}]:clip.frames;
+    const frozen=find(frames,film.currentTime-offset),frameList=exit?[frozen]:frames.filter(f=>f.t<=.54);
+    // A cold 300 kB manual-exit mask would arrive after the swipe itself.
+    if(exit&&frozen.r[0]&&Delivery.remote&&['lean','save','lite'].includes(slot.profile))return;
+    const sheet=!stamp&&load(tag,exit?frozen.r[0]:0);
+    if(!sheet&&!stamp)return;
     const xs=frameList.map(f=>f.r[5]),ys=frameList.map(f=>f.r[6]);
     const stride=exit?53:57,margin=4*stride+10;
     const left=Math.floor(Math.min(...xs))-(dir===1?2:margin),top=Math.floor(Math.min(...ys))-2;
     const width=Math.ceil(Math.max(...frameList.map(f=>f.r[5]+f.r[7])))-left+(dir===1?margin:2);
     const height=Math.ceil(Math.max(...frameList.map(f=>f.r[6]+f.r[8])))-top+2;
-    const [x,y,w,h]=blue?[0,0,1920,1080]:clip.place;
+    const [x,y,w,h]=blue?[0,0,1920,1080]:window.Closet.shots[slot.i].place;
     const surface=document.createElement('canvas');
     surface.className='rose';surface.setAttribute('aria-hidden','true');
     Object.assign(surface.style,{position:'absolute',pointerEvents:'none',left:(left-x)*100/w+'%',
@@ -67,8 +100,10 @@
       const t=(animation.currentTime||0)-delay;
       if(t>=end||animation.playState==='idle'||document.hidden)return clean();
       id=requestAnimationFrame(frame);
-      if(t<0||!tile.complete||!tile.naturalWidth)return;
-      const f=exit?frozen:find(frames,film.currentTime);
+      if(t<0)return;
+      const tile=stamp?stamp():sheet;
+      if(!tile||!stamp&&(!tile.complete||!tile.naturalWidth))return;
+      const f=exit?frozen:find(frames,film.currentTime-offset);
       if(f.r[0]!==frozen.r[0]&&exit||!exit&&f.r[0]!==0){clean();return;}
       const [,sx,sy,sw,sh,wx,wy,ww,wh]=f.r;
       const u=t/end;

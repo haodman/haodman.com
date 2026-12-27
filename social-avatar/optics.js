@@ -12,6 +12,24 @@
     '<feDisplacementMap in="SourceGraphic" in2="field" xChannelSelector="R" yChannelSelector="G" scale="'+96/span+'"/>'+
     '</filter>');
   const entries=[];
+  // Each row describes a conservative horizontal extent of the actor's
+  // visible pixels. The bounds include adjacent frames, and are sampled in
+  // the actual layer's coordinates so portrait and landscape share them.
+  const coverage=new Map(Object.entries(window.LensCoverage||{}).map(([key,b64])=>[key,atob(b64)]));
+  function intersects(layer,x,y){
+    const rows=coverage.get(layer.key);
+    if(!rows||!layer.el.videoWidth||layer.el.seeking||!Delivery.oneTake)return true;
+    const start=Math.max(0,Math.min(39,Math.floor(layer.el.currentTime*8)))*16;
+    const sx=16/layer.width,sy=16/layer.height;
+    const left=(x-layer.x-150)*sx,right=(x-layer.x+150)*sx;
+    const top=Math.max(0,Math.floor((y-layer.y-150)*sy));
+    const bottom=Math.min(15,Math.floor((y-layer.y+150)*sy));
+    for(let i=top;i<=bottom;i++){
+      const row=rows.charCodeAt(start+i);
+      if(row!==240&&(row>>4)<=right&&1+(row&15)>=left)return true;
+    }
+    return false;
+  }
   let stale=true,step=0,last=-1,density=1,steady=null,transitionUntil=0;
   function moving(ms=0){
     transitionUntil=performance.now()+ms;
@@ -70,7 +88,7 @@
   function prepare(key,t=0,profile=Delivery.current){
     // Portrait has its own lens positions. Sample the actual video there
     // and avoid downloading tiles of the desktop framing.
-    if(stage.classList.contains('portrait'))return;
+    if(!Delivery.tiles(key,profile))return;
     const record=framesets[key];if(!record)return;
     for(let n=0;n<record.sheets.length;n++){
       const [first,last]=schedule[key][n];
@@ -139,14 +157,15 @@
     for(const actor of people.children){
       const alpha=+getComputedStyle(actor).opacity;
       if(alpha<.01)continue;
-      const cut=actor.classList.contains('changed');
+      const cut=actor.classList.contains('changed')&&!actor.classList.contains('one-take');
       const box=actor.querySelector('.source');
       const el=cut?actor.querySelector('.outfit-film'):
         box.querySelector(box.classList.contains('ready')?'video':'img');
       const w=el?.videoWidth||el?.naturalWidth, h=el?.videoHeight||el?.naturalHeight;
       if(!w||!h||el.readyState<2)continue;
       const rect=el.getBoundingClientRect();
-      const key=box.dataset.key+(cut?'-blue':''),record=stage.classList.contains('portrait')?null:framesets[key];
+      const key=box.dataset.key+(cut?'-blue':'');
+      const record=Delivery.tiles(key,box.dataset.quality)?framesets[key]:null;
       const field=at(record,el.currentTime||0);
       list.push({el,w,h,alpha,key,record,field,profile:box.dataset.quality||Delivery.current,x:(rect.left-frame.left)*unit,y:(rect.top-frame.top)*unit,
         width:rect.width*unit,height:rect.height*unit,z:actor.classList.contains('current')?1:0});
@@ -164,6 +183,7 @@
       let painted=false;
       for(const l of list){
         if(x+140<=l.x||x-140>=l.x+l.width||y+140<=l.y||y-140>=l.y+l.height)continue;
+        if(!intersects(l,x,y))continue;
         if(sample(entry,l,x,y,!painted))painted=true;
       }
       expose(entry,painted);
