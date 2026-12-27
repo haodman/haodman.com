@@ -27,6 +27,7 @@
   const profiles=['lite','save','lean','screen','fine'];
   const measured=new Map(),available=new Map();
   const rateKey='closet-throughput:'+new URL('.',location.href).pathname;
+  const introKey='closet-opening:'+new URL('.',location.href).pathname;
   let scale=stage.getBoundingClientRect().width*devicePixelRatio/1920;
   let active,planned,rate=0,lastSlow=-Infinity,fast=0,sustained=0,upSamples=0;
   const hinted=()=>link?.saveData||/^(slow-)?2g$/.test(link?.effectiveType);
@@ -49,6 +50,30 @@
     if(preferVP9||scale<=1.28||value>0&&value<11)return 'screen';
     return 'fine';
   }
+  // WebKit exposes the list of completed movies in our media-only cache.
+  // Reuse a sharper local copy when the connection slowed between visits.
+  // Resolve against this release so a past edit is never played by mistake.
+  const localProfiles=new Map();
+  let checkedSaved=false;
+  function cachedProfile(key,wanted){
+    if(!variations||override||hinted())return;
+    if(!checkedSaved&&!preferVP9&&window.closetSavedMovies){
+      checkedSaved=true;
+      const saved=window.closetSavedMovies;
+      for(const {key:k} of window.Closet.shots){
+        for(const p of profiles){
+          const src=rendition(k,p)?.[0];
+          if(src&&saved.has(new URL(src,document.baseURI).href))localProfiles.set(k,p);
+        }
+      }
+    }
+    const p=localProfiles.get(key);
+    if(!p||profiles.indexOf(p)<profiles.indexOf(wanted)||(p==='fine'&&scale<=1.28))return;
+    localProfiles.delete(key);
+    // Chromium exposed a hint only. Mark it complete on actual progress.
+    if(window.closetSavedMovies)available.set(key,{tier:p,scale});
+    return p;
+  }
   const profileFor=key=>{
     const previous=available.get(key);
     // A complete clip already in this tab wins over a speed change on lap 2.
@@ -57,9 +82,10 @@
     // The first close-up benefits most from the extra detail. Spend it
     // only when the clip plus its two wardrobes fit below a five-second
     // bandwidth budget with room for the next first frame.
-    if(variations&&!override&&!hinted()&&key==='D'&&planned==='save'&&
-      rate>=1.86&&rendition(key,'lean')[1]+120000<=rate*540000)return 'lean';
-    return planned;
+    const closer=variations&&!override&&!hinted()&&key==='D'&&planned==='save'&&
+      rate>=1.86&&rendition(key,'lean')[1]+120000<=rate*540000;
+    const wanted=closer?'lean':planned;
+    return cachedProfile(key,wanted)||wanted;
   };
   function measure(){
     scale=stage.getBoundingClientRect().width*devicePixelRatio/1920;
@@ -139,6 +165,18 @@
     fast=sustained=rate;
     measure();select();
     if(!variations)return;
+    // Chromium's native media cache is shared across tabs, sessionStorage
+    // isn't. Only consider the last completed opening if the immutable
+    // player itself came from cache. Do not poll the network for a hit.
+    if(eligible&&!hinted()&&!assets.length&&performance.getEntriesByType('resource')
+      .some(e=>e.transferSize===0&&e.encodedBodySize>0&&e.name.endsWith('/player.js'))){
+      try{
+        const [at,p,width,path]=JSON.parse(localStorage.getItem(introKey)||'[]');
+        if(Date.now()-at>=0&&Date.now()-at<300000&&Math.abs(width/scale-1)<.35&&
+          profiles.includes(p)&&rendition('D',p)?.[0]===path)localProfiles.set('D',p);
+        else if(at)localStorage.removeItem(introKey);
+      }catch{}
+    }
     if(window.closetStoreReady){
       // WebKit does not surface the underlying cold transfer in Resource
       // Timing. Use complete measurements for quality, interim samples to
@@ -172,6 +210,9 @@
     film.onprogress=film.oncanplaythrough=()=>{
       const end=film.buffered.length?film.buffered.end(film.buffered.length-1):0;
       if(end>=film.duration-.055&&film.duration>0){
+        if(key==='D'&&eligible&&!override&&!available.has(key)){
+          try{localStorage.setItem(introKey,JSON.stringify([Date.now(),profile,scale,file]))}catch{}
+        }
         available.set(key,{tier:profile,scale});
         pending.delete(film);
         film.onprogress=film.oncanplaythrough=null;

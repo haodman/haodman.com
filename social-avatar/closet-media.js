@@ -8,7 +8,7 @@ const nameOf=url=>url.slice(url.lastIndexOf('/')+1);
 const sizeOf=url=>url.startsWith(base)&&Object.hasOwn(sizes,url.slice(base.length))?sizes[url.slice(base.length)]:0;
 const headers=length=>({'Content-Type':'video/quicktime','Content-Length':String(length),
   'Cache-Control':'public, max-age=31536000, immutable','Accept-Ranges':'bytes'});
-const storage=()=>caches.open(bucket).catch(()=>null);
+const storage=async()=>{try{return await caches.open(bucket)}catch{return null}};
 const flights=new Map();
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',event=>event.waitUntil(Promise.all([
