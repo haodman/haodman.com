@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f9f8f5">
+  <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+  <title>Social Avatar · Photo Booth · Coming soon</title>
+  <script>
+    // Keep asset URLs and SVG fragment references local on the original short link.
+    if(location.pathname==='/social-avatar'){
+      history.replaceState(null,'',location.pathname+'/'+location.search+location.hash);
+    }
+  </script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="art/local.css">
+  <link rel="stylesheet" href="closet.css">
+  <script src="navigation.js" defer></script>
+</head>
+<body>
+<main id="showcase" class="on-create" aria-label="Social Avatar Closet Showcase">
+  <nav id="sections" aria-label="网站导航" data-node-id="4188:1824">
+    <div class="section-track" lang="en">
+      <span class="section-lens" aria-hidden="true"></span>
+      <button type="button" aria-current="page" class="selected">Explore</button>
+      <button type="button" aria-describedby="preview-note">Library</button>
+      <button type="button" aria-describedby="preview-note">Journal</button>
+      <button type="button" aria-controls="booth">Create</button>
+    </div>
+    <span id="preview-note" hidden>此栏目尚未开放，预览选中效果后会回到当前页面。</span>
+  </nav>
+  <!-- Design 4582:111321. Inert until the first visit to Create. -->
+  <section id="booth" aria-label="Photo Booth 合拍预告，正在筹备中" lang="en" hidden>
+    <template>
+    <div class="booth-model" role="img" aria-label="Photo Booth. Coming soon. Four black and white portraits of two friends." data-node-id="4582:111340">
+    <svg viewBox="0 0 444 621.6" aria-hidden="true">
+      <defs>
+        <linearGradient id="pb-silver">
+          <stop offset="0%" stop-color="#473d38"/>
+          <stop offset="3.5%" stop-color="#f9f1e7"/>
+          <stop offset="7%" stop-color="#978a80"/>
+          <stop offset="11.5%" stop-color="#55483e"/>
+          <stop offset="18%" stop-color="#bfb6a9"/>
+          <stop offset="27.5%" stop-color="#fffbf1"/>
+          <stop offset="34.5%" stop-color="#b0a49a"/>
+          <stop offset="53%" stop-color="#796b60"/>
+          <stop offset="68%" stop-color="#bdb1a7"/>
+          <stop offset="82%" stop-color="#f0e8df"/>
+          <stop offset="87.5%" stop-color="#816f63"/>
+          <stop offset="93%" stop-color="#c1b8b0"/>
+          <stop offset="98%" stop-color="#fbf8f1"/>
+          <stop offset="100%" stop-color="#473e39"/>
+        </linearGradient>
+        <linearGradient id="pb-lamp" x2="0" y2="1">
+          <stop offset="0%" stop-color="#cd9569"/>
+          <stop offset="14%" stop-color="#f9dca0"/>
+          <stop offset="40%" stop-color="#fff2c9"/>
+          <stop offset="82%" stop-color="#f9dead"/>
+          <stop offset="100%" stop-color="#b17652"/>
+        </linearGradient>
+        <linearGradient id="pb-shell">
+          <stop offset="0%" stop-color="#493a31"/>
+          <stop offset="3.4%" stop-color="#b8ab9f"/>
+          <stop offset="6.4%" stop-color="#837568"/>
+          <stop offset="23%" stop-color="#9b8d82"/>
+          <stop offset="43%" stop-color="#d3c6b8"/>
+          <stop offset="62%" stop-color="#bfb0a2"/>
+          <stop offset="84%" stop-color="#96877a"/>
+          <stop offset="96%" stop-color="#78695f"/>
+          <stop offset="98.2%" stop-color="#ded1c3"/>
+          <stop offset="100%" stop-color="#54483e"/>
+        </linearGradient>
+        <linearGradient id="pb-inside" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0f0805"/>
+          <stop offset="62%" stop-color="#21120e"/>
+          <stop offset="88%" stop-color="#281812"/>
+          <stop offset="100%" stop-color="#453126"/>
+        </linearGradient>
+        <linearGradient id="pb-chrome" x2="0" y2="1">
+          <stop offset="0%" stop-color="#35251f"/>
+          <stop offset="16%" stop-color="#ab9e93"/>
+          <stop offset="30%" stop-color="#fff8ee"/>
+          <stop offset="39%" stop-color="#b4a696"/>
+          <stop offset="66%" stop-color="#58463d"/>
+          <stop offset="85%" stop-color="#8c7d70"/>
+          <stop offset="92%" stop-color="#dfcdb8"/>
+          <stop offset="100%" stop-color="#302723"/>
+        </linearGradient>
+        <linearGradient id="pb-seat" x2="0" y2="1">
+          <stop offset="0%" stop-color="#5d4a3d"/>
+          <stop offset="32%" stop-color="#32241c"/>
+          <stop offset="60%" stop-color="#211814"/>
+          <stop offset="87%" stop-color="#130c08"/>
+          <stop offset="100%" stop-color="#48362a"/>
+        </linearGradient>
+        <linearGradient id="pb-velvet">
+          <stop offset="0%" stop-color="#3b0005"/>
+          <stop offset="10%" stop-color="#65000b"/>
+          <stop offset="32%" stop-color="#97030b"/>
+          <stop offset="56%" stop-color="#b00b1a"/>
+          <stop offset="78%" stop-color="#78000b"/>
+          <stop offset="96%" stop-color="#490009"/>
+          <stop offset="100%" stop-color="#330005"/>
+        </linearGradient>
+        <linearGradient id="pb-rim" x1=".37" y1="0" x2=".59" y2="1">
+          <stop stop-color="#fffcef"/><stop offset=".16" stop-color="#c9baaa"/>
+          <stop offset=".41" stop-color="#998579"/><stop offset=".57" stop-color="#645349"/>
+          <stop offset=".73" stop-color="#8f7d70"/><stop offset=".9" stop-color="#decfc1"/>
+          <stop offset="1" stop-color="#79675a"/>
+        </linearGradient>
+        <linearGradient id="pb-socket" x2="0" y2="1">
+          <stop stop-color="#201712"/><stop offset=".48" stop-color="#44342d"/>
+          <stop offset=".78" stop-color="#a18f7f"/><stop offset="1" stop-color="#fff4df"/>
+        </linearGradient>
+        <radialGradient id="pb-red" cx=".5" cy=".62" r=".58" fx=".48" fy=".66">
+          <stop stop-color="#ff5737"/><stop offset=".34" stop-color="#e52915"/>
+          <stop offset=".68" stop-color="#aa0b0c"/><stop offset=".92" stop-color="#650406"/>
+          <stop offset="1" stop-color="#410a09"/>
+        </radialGradient>
+        <filter id="pb-bloom" x="-.12" y="-.6" width="1.24" height="2.2" color-interpolation-filters="sRGB">
+          <feGaussianBlur stdDeviation="7"/>
+        </filter>
+        <text id="pb-title" x="222" y="54.3" text-anchor="middle" font-size="46.301" font-weight="700" letter-spacing="-.03em">PHOTO BOOTH</text>
+        <linearGradient id="pb-bounce" x2="0" y2="1">
+          <stop stop-color="#ffba52" stop-opacity=".95"/><stop offset=".75" stop-color="#ffeab3" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="pb-shade" x2="0" y2="1">
+          <stop stop-color="#130b06"/><stop offset="1" stop-color="#461913" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="pb-glow" cx=".5" cy=".48" r=".62" gradientTransform="translate(0 -.12) scale(1 1.25)">
+          <stop stop-color="#fffdf1" stop-opacity=".53"/><stop offset="1" stop-color="#ffd27e" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="pb-ink" x2="0" y2="1">
+          <stop stop-color="#a20806"/><stop offset=".45" stop-color="#c81109"/><stop offset="1" stop-color="#a60a07"/>
+        </linearGradient>
+        <linearGradient id="pb-glass" x1="0" y1=".16" x2="1" y2=".9">
+          <stop stop-color="white" stop-opacity=".09"/>
+          <stop offset=".24" stop-color="white" stop-opacity=".2"/>
+          <stop offset=".245" stop-color="white" stop-opacity=".02"/>
+          <stop offset=".52" stop-color="white" stop-opacity="0"/>
+          <stop offset=".84" stop-color="white" stop-opacity=".105"/>
+          <stop offset="1" stop-color="white" stop-opacity=".02"/>
+        </linearGradient>
+        <radialGradient id="pb-pin" cx=".34" cy=".27" r=".7">
+          <stop stop-color="#fff3d6"/><stop offset=".49" stop-color="#b69e88"/><stop offset="1" stop-color="#685344"/>
+        </radialGradient>
+        <g id="pb-screw">
+          <circle cy=".42" r="2.17" fill="#fbeede" opacity=".68"/>
+          <circle r="2.06" fill="url(#pb-pin)" stroke="#534339" stroke-width=".46"/>
+          <path d="m-.9 .72 1.8-1.44" stroke-linecap="round" stroke="#46382f" stroke-width=".7"/>
+        </g>
+        <g id="pb-rivets"><use href="#pb-screw" y="106.1"/><use href="#pb-screw" y="413.2"/><use href="#pb-screw" y="584.9"/></g>
+        <linearGradient id="pb-slot-shadow" x2="0" y2="1">
+          <stop stop-color="#140c09" stop-opacity=".93"/><stop offset="1" stop-color="#140c09" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="pb-base-shadow" x="-.15" width="1.3" y="-.6" height="3.8"><feDropShadow dy="7.4" stdDeviation="7.4" flood-color="#24140a" flood-opacity=".2"/></filter>
+        <filter id="pb-canopy-shadow" x="-.12" width="1.24" y="-.6" height="2.5"><feDropShadow dy="4.44" stdDeviation="3.7" flood-color="#24140a" flood-opacity=".17"/></filter>
+        <filter id="pb-card-shadow" x="-.35" width="1.7" y="-.25" height="1.6"><feDropShadow dx=".8" dy="3.5" stdDeviation="3.2" flood-color="#230b02" flood-opacity=".45"/></filter>
+        <clipPath id="pb-inside-edge"><rect width="207.2" height="482.48" rx="1.48"/></clipPath>
+        <clipPath id="pb-crop"><rect width="85.221" height="64.709"/></clipPath>
+        <clipPath id="pb-sample"><rect width="93.24" height="140.4"/></clipPath>
+        <clipPath id="pb-rail"><rect x="32" y="365" width="142" height="229"/></clipPath>
+        <filter id="pb-print-grain" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".84" numOctaves="2" seed="29"/>
+          <feColorMatrix type="matrix" values="2.5 0 0 0 -.76  2.5 0 0 0 -.76  2.5 0 0 0 -.76  0 0 0 0 1"/>
+        </filter>
+        <image id="pb-pair" href="art/booth/14I-02B-film.webp" width="174.4" height="130.8" style="filter:contrast(1.18)"/>
+        <g id="pb-strip" data-node-id="4582:111367">
+          <rect width="93.24" height="303.03" fill="#fbf7f0"/>
+          <g transform="translate(4.01 4.01)" clip-path="url(#pb-crop)">
+            <use href="#pb-pair" x="-.99" y="-.34"/>
+          </g>
+          <g transform="translate(4.01 72.26)" clip-path="url(#pb-crop)">
+            <use href="#pb-pair" x="-88.19" y="-.34"/>
+          </g>
+          <g transform="translate(4.01 140.52)" clip-path="url(#pb-crop)">
+            <use href="#pb-pair" x="-.99" y="-65.74"/>
+          </g>
+          <g transform="translate(4.01 208.77)" clip-path="url(#pb-crop)">
+            <use href="#pb-pair" x="-88.19" y="-65.74"/>
+          </g>
+          <rect x="4.01" y="4.01" width="85.22" height="269.47" filter="url(#pb-print-grain)" opacity=".16" style="mix-blend-mode:overlay"/>
+          <text class="booth-serif" x="46.62" y="286.7" font-size="10.163" text-anchor="middle" fill="#171717">Just us</text>
+          <text x="46.62" y="294" font-size="3.45" font-weight="600" text-anchor="middle" letter-spacing=".1em" fill="#171717">SOCIAL AVATAR</text>
+        </g>
+      </defs>
+      <rect x="10.36" y="593.48" width="423.28" height="28.12" rx="4.44" fill="#2a211d" filter="url(#pb-base-shadow)"/>
+      <g class="booth-lamp"><rect x="27" y="1" width="390" height="71" rx="11" filter="url(#pb-bloom)" opacity=".36" fill="#ffbf55"/></g>
+      <rect x="26.27" y="1.11" width="391.46" height="71.78" rx="10.73" stroke="#54433a" stroke-width="2.22" fill="url(#pb-silver)"/>
+      <rect x="31.08" y="5.92" width="381.84" height="62.16" rx="7.4" fill="#8d6c4a" stroke="#755744" stroke-width=".8"/>
+      <use href="#pb-title" fill="#5a100c"/>
+      <g class="booth-lamp">
+        <rect x="31.08" y="5.92" width="381.84" height="62.16" rx="7.4" fill="url(#pb-lamp)"/>
+        <rect x="31.08" y="5.92" width="381.84" height="62.16" rx="7.4" fill="url(#pb-glow)"/>
+        <use href="#pb-title" fill="url(#pb-ink)"/>
+      </g>
+      <path d="M32 35v-21q0-7 7-7h366q7 0 7 7v12" fill="none" stroke="#fffce8" stroke-width="1.55" opacity=".52"/>
+      <rect x="6.66" y="80.66" width="430.68" height="522.44" rx="3.7" stroke="#665349" stroke-width="1.48" fill="url(#pb-shell)"/>
+      <rect x="7" y="95.5" width="430" height="25" opacity=".32" fill="url(#pb-shade)"/>
+      <g transform="translate(205.72 99.16)" clip-path="url(#pb-inside-edge)">
+        <rect width="207.2" height="482.48" fill="url(#pb-inside)"/>
+        <rect x="121.36" y="442.52" width="75.48" height="10.36" rx="5.92" fill="url(#pb-chrome)"/>
+        <rect x="152.44" y="338.92" width="11.84" height="108.04" rx="4.44" fill="url(#pb-silver)"/>
+        <rect x="113.96" y="318.2" width="90.28" height="26.64" rx="11.84" fill="url(#pb-seat)"/>
+        <g class="booth-drape" fill="url(#pb-velvet)">
+            <rect x="-2.96" width="28.12" height="398.12" rx="5.92"/>
+            <rect x="20.72" width="28.12" height="402.56" rx="5.92"/>
+            <rect x="44.4" width="28.12" height="398.12" rx="5.92"/>
+            <rect x="68.08" width="28.12" height="402.56" rx="5.92"/>
+            <rect x="0" width="28.12" height="398.12" rx="5.92" transform="translate(100.3485 199.4295) rotate(2) translate(-14.06 -199.06)"/>
+            <rect x="0" width="28.12" height="402.56" rx="5.92" transform="translate(118.3865 201.7705) rotate(4) translate(-14.06 -201.28)"/>
+            <rect x="0" width="28.12" height="398.12" rx="5.92" transform="translate(136.7405 199.439) rotate(6) translate(-14.06 -199.06)"/>
+        </g>
+        <rect width="207.2" height="48.84" opacity=".2" fill="url(#pb-shade)"/>
+      </g>
+      <rect x="199.8" y="93.24" width="8.88" height="503.2" rx="1.48" fill="url(#pb-silver)"/>
+      <rect x="411.44" y="93.24" width="23.68" height="503.2" rx="1.48" fill="url(#pb-shell)"/>
+      <rect x="205.72" y="578.68" width="205.72" height="20.72" rx="1.48" fill="url(#pb-chrome)"/>
+      <rect x="45.88" y="117.94" width="125.8" height="201.28" rx="2.96" fill="#31170b" opacity=".34" filter="url(#pb-card-shadow)"/>
+      <rect x="45.88" y="116.92" width="125.8" height="201.28" rx="2.96" fill="url(#pb-silver)" stroke="#f7e8d7" stroke-width=".42"/>
+      <g transform="translate(51.8 122.84)" data-node-id="4582:111363">
+        <rect width="113.96" height="189.44" rx="1.48" fill="#fff2d8"/>
+        <text x="56.98" y="23.2" text-anchor="middle" class="booth-serif" fill="#594335" font-size="16.28">Social Avatar</text>
+        <g transform="translate(10.36 31.08)" clip-path="url(#pb-sample)"><use href="#pb-strip"/></g>
+        <text x="56.98" y="182.6" text-anchor="middle" font-size="8.14" font-weight="600" letter-spacing=".07em" fill="#594335">4 POSES</text>
+        <rect width="113.96" height="189.44" rx="1.48" fill="url(#pb-glass)" fill-opacity=".32" stroke="#715441" stroke-width=".55"/>
+      </g>
+      <rect x="62.16" y="353.72" width="84.36" height="26.64" rx="2.96" fill="url(#pb-chrome)"/>
+      <rect x="66.6" y="359.64" width="75.48" height="14.8" rx="2.22" fill="#140c09"/>
+      <g class="booth-indicator" transform="translate(163.4 367.04)">
+        <circle cy="1.1" r="8.5" fill="#513629" opacity=".24"/>
+        <circle r="8.45" fill="url(#pb-rim)" stroke="#69554b" stroke-width=".48"/>
+        <circle r="7.08" fill="url(#pb-socket)"/>
+        <circle r="5.86" fill="url(#pb-red)" stroke="#35140f" stroke-width=".5"/>
+        <circle r="4.94" fill="none" stroke="#ff8b67" stroke-opacity=".33" stroke-width=".33"/>
+        <path d="M-4.65-1.62A4.96 4.96 0 0 1 2.74-4.13Q.54-4-2.27-2.15Z" fill="#fff4db" opacity=".49"/>
+        <path d="M-4.9 6A7.82 7.82 0 0 0 4.65 6.3" fill="none" stroke="#ffeed3" stroke-width=".62"/>
+      </g>
+      <use href="#pb-rivets" x="22.496"/><use href="#pb-rivets" x="191.216"/><use href="#pb-rivets" x="423.576"/>
+      <g clip-path="url(#pb-rail)">
+        <g transform="translate(104.3 365) rotate(2)">
+          <g class="booth-print">
+            <rect x="-32.17" width="64.34" height="209.09" fill="#fbf7f0" filter="url(#pb-card-shadow)"/>
+            <use href="#pb-strip" transform="scale(.69) translate(-46.62 0)"/>
+          </g>
+        </g>
+        <rect x="66.6" y="365" width="75.48" height="10" fill="url(#pb-slot-shadow)"/>
+      </g>
+    </svg>
+    <canvas id="pb-velvet-canvas" aria-hidden="true"></canvas>
+    <svg viewBox="0 0 444 621.6" aria-hidden="true">
+      <defs>
+        <linearGradient id="pb-edge" x1="0" y1="0" x2=".2" y2="1">
+          <stop stop-color="#777674"/><stop offset=".08" stop-color="#fff"/>
+          <stop offset=".26" stop-color="#dddddb"/><stop offset=".45" stop-color="#655f5d"/>
+          <stop offset=".51" stop-color="#eeebea"/><stop offset=".85" stop-color="#faf9f8"/>
+          <stop offset=".95" stop-color="#92908c"/><stop offset="1" stop-color="#4d4846"/>
+        </linearGradient>
+        <linearGradient id="pb-alloy" x1="0" y1=".2" x2="1" y2=".38">
+          <stop stop-color="#b4b0ac"/><stop offset=".13" stop-color="#e1e1df"/>
+          <stop offset=".26" stop-color="#fcfcfb"/><stop offset=".38" stop-color="#e8e7e6"/>
+          <stop offset=".55" stop-color="#bdbdbc"/><stop offset=".63" stop-color="#b4b3b3"/>
+          <stop offset=".81" stop-color="#e8e9e9"/><stop offset=".93" stop-color="#f3f2f0"/>
+          <stop offset="1" stop-color="#bdb7b5"/>
+        </linearGradient>
+        <linearGradient id="pb-sheen" x1="0" y1=".06" x2="1" y2=".4">
+          <stop stop-color="white" stop-opacity="0"/><stop offset=".52" stop-color="white" stop-opacity=".1"/>
+          <stop offset=".59" stop-color="white" stop-opacity=".8"/><stop offset=".67" stop-color="white" stop-opacity="0"/>
+        </linearGradient>
+        <pattern id="pb-lines" patternUnits="userSpaceOnUse" width="53" height="5.2">
+          <path stroke="#555452" stroke-width=".35" d="M0 .3h53M1 1.9h38M16 4.4h31"/>
+          <path stroke="#fff" stroke-width=".45" d="M0 .85h47M6 3h36M41 4.9h12"/>
+        </pattern>
+        <text id="pb-soon" x="0" y="40.4" text-anchor="middle" class="booth-serif" font-size="30.8">Coming soon</text>
+        <g id="pb-eye">
+          <circle r="3.32" fill="url(#pb-edge)" stroke="#615651" stroke-width=".45"/>
+          <circle r="1.92" fill="#241e1b"/>
+          <path d="M0 .2Q-2.2-2.8-.15-10" fill="none" stroke="#51433b" stroke-width="1.65"/>
+          <path d="M0 .2Q-2.2-2.8-.15-10" fill="none" stroke="#f0ede5" stroke-width=".85"/>
+        </g>
+      </defs>
+      <g transform="translate(308.5 96.5)">
+        <g class="booth-hanger">
+          <path d="M-66 110 0 0 66 110" fill="none" stroke="#291a16" stroke-width="2.4"/>
+          <path d="M-66 110 0 0 66 110" fill="none" stroke="#aaa39d" stroke-width="1.44"/>
+          <path d="M-66 110 0 0 66 110" fill="none" stroke="#fff8e6" stroke-width=".85" stroke-linecap="round" stroke-dasharray="1.15 1.55"/>
+          <g transform="translate(0 110)">
+            <rect x="-80" y="2" width="160" height="60" rx="5" fill="#4c433d" filter="url(#pb-card-shadow)"/>
+            <rect x="-80" width="160" height="60" rx="5" fill="url(#pb-alloy)" stroke="url(#pb-edge)" stroke-width="2.6"/>
+            <rect x="-79.5" y=".5" width="159" height="59" rx="4.6" fill="url(#pb-lines)" opacity=".24"/>
+            <rect class="booth-sheen" x="-79" y=".5" width="158" height="59" rx="4.5" fill="url(#pb-sheen)" opacity=".35"/>
+            <rect x="-76" y="4.2" width="152" height="52" rx="2.6" stroke="#fff" opacity=".85" stroke-width=".8" fill="none"/>
+            <rect x="-76" y="3.6" width="152" height="52" rx="2.6" stroke="#685f5b" opacity=".83" stroke-width=".65" fill="none"/>
+            <use href="#pb-soon" y=".95" fill="#fff" opacity=".86"/>
+            <use href="#pb-soon" fill="#2c2220"/>
+            <use href="#pb-eye" transform="translate(-66 9)"/><use href="#pb-eye" transform="translate(66 9) scale(-1 1)"/>
+          </g>
+        </g>
+        <circle r="2.5" cy="1.9" fill="url(#pb-pin)"/>
+      </g>
+      <rect y="68.08" width="444" height="29.6" rx="10.36" fill="url(#pb-chrome)" filter="url(#pb-canopy-shadow)"/>
+      <g class="booth-lamp"><rect x="26" y="68.15" width="392" height="16" rx="5" fill="url(#pb-bounce)" opacity=".51"/></g>
+      <path d="M17 69.5h410" stroke="#f5e4cc" stroke-width=".6" opacity=".65"/>
+    </svg>
+    </div>
+    </template>
+  </section>
+</main>
+<noscript>Social Avatar Photo Booth · Coming soon</noscript>
+</body>
+</html>

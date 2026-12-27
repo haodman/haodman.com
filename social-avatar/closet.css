@@ -1,0 +1,290 @@
+:root{
+  color-scheme:light; color:#151517; background:white;
+  font:14px/1.45 "Instrument Sans",-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+  font-synthesis:none;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  --type-pink:#f5bdfb;--ink:#111113;
+  --ease:cubic-bezier(.2,.74,.17,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;height:100dvh;overflow:hidden;margin:0}
+[hidden],.definitions{display:none!important}
+svg{display:block}
+:where(button,a){font:inherit;color:inherit;-webkit-user-select:none;user-select:none}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;appearance:none;-webkit-appearance:none;touch-action:manipulation;outline-offset:3px;border:0;margin:0;padding:0;background:none}
+button:disabled{opacity:.38;cursor:default}
+button:focus-visible{outline:2px solid #456fea}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+#showcase{
+  position:absolute;inset:0;overflow:hidden;isolation:isolate;touch-action:pan-y pinch-zoom;
+  /* A change of the home indicator inset alone must also resize the
+     measured content area. Absolute layers stay on the full artboard. */
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+/* Explore • 4188:1824. The bar is outside the 16:9 artboard. A raised hand
+   can pass in front of it without taking away the four hit targets. */
+#sections{
+  --n:max(.76px,min(1px,100vw / 1440,100dvh / 900),min(100vw / 1920,100dvh / 1080));
+  position:absolute;left:50%;transform:translateX(-50%);
+  top:calc(env(safe-area-inset-top,0px) + 20 * var(--n));
+  width:min(calc(100% - 32px),calc(512 * var(--n)));height:calc(56 * var(--n));
+  padding:calc(4 * var(--n));border-radius:999px;
+  background:radial-gradient(ellipse 69% 86.2% at 50% 109%,#ffffff38,transparent),
+             rgba(231,231,231,.79);
+  box-shadow:inset 0 calc(1.1 * var(--n)) calc(2.6 * var(--n)) #2121210a;
+  -webkit-backdrop-filter:blur(12px) saturate(1.45);backdrop-filter:blur(12px) saturate(1.45);
+  -webkit-user-select:none;user-select:none;touch-action:pan-y pinch-zoom;
+}
+#sections:has(:focus-visible),#sections.engaged{z-index:5}
+@media(hover:hover){#sections:hover{z-index:5}}
+.section-track{position:relative;display:flex;height:100%;border-radius:inherit}
+.section-lens{
+  position:absolute;inset:0 auto 0 0;width:25%;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(ellipse 54% 34% at 32% 3.6%,rgba(255,255,255,.18),transparent),
+             linear-gradient(180deg,#ffffff40,#ffffff2b 52%,#ffffff38);
+  box-shadow:0 calc(.6 * var(--n)) calc(1.8 * var(--n)) calc(.15 * var(--n)) #1c1c1c0d,
+             0 calc(3 * var(--n)) calc(6 * var(--n)) calc(-1.1 * var(--n)) #1414141c,
+             inset 0 calc(-1 * var(--n)) calc(1.2 * var(--n)) calc(.08 * var(--n)) #ffffffc4,
+             inset 0 calc(1.2 * var(--n)) calc(1.7 * var(--n)) calc(.15 * var(--n)) #ffffffde,
+             inset 0 0 0 calc(.85 * var(--n)) #ffffffa6;
+}
+.section-lens::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(ellipse 58% 70% at 17% 0%,#fffd,transparent),
+             radial-gradient(ellipse 50% 70% at 95% 100%,#ffffffbf,transparent);
+  opacity:0;transition:opacity .22s ease;
+}
+#sections.engaged .section-lens::after{opacity:.68}
+.section-track button{
+  position:relative;flex:1 0 0;border-radius:inherit;color:#35353d;
+  font:400 calc(18 * var(--n))/1.333 "TikTok Sans","Instrument Sans",sans-serif;
+  letter-spacing:-.01em;font-variation-settings:"wdth" 100;
+  transition:color .14s ease,font-weight .14s ease;touch-action:pan-y pinch-zoom;
+}
+.section-track button:last-child{letter-spacing:normal}
+.section-track button::before{content:"";position:absolute;inset:50% 0 auto;height:max(100%,44px);transform:translateY(-50%)}
+.section-track button.selected{color:#101115;font-weight:600}
+.section-track button:focus-visible{outline-offset:0}
+@media(hover:hover){.section-track button:hover{color:#101115}}
+@media(max-width:560px){
+  #sections{--n:clamp(.72px,.198vw,.83px);top:calc(env(safe-area-inset-top,0px) + 20px);height:max(44px,calc(56 * var(--n)))}
+}
+@media(max-height:560px) and (orientation:landscape){
+  #sections{--n:.625px;top:calc(env(safe-area-inset-top,0px) + 8px)}
+  .section-track button{font-size:12px}
+}
+#stage{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;
+  /* The artboard stays in 16:9 coordinates. In portrait, text, figures
+     and lenses each have their own placement within the visible area. */
+  width:min(188vw,177.77777778vh);width:min(188vw,177.77777778dvh);
+  aspect-ratio:16/9;container-type:inline-size;
+}
+@media(max-width:600px) and (max-aspect-ratio:25/29){
+  /* The 140-unit diameter, highlights and optical sampling area scale
+     together. At 390 CSS px the glass measures 72 px across. */
+  #stage{--portrait:1;width:min(254vw,184vh);width:min(254vw,184dvh)}
+  #stage.portrait .world{opacity:.55}
+  #stage.portrait .environment{opacity:.45}
+  #stage.portrait ~ .dock::after{
+    content:"";position:absolute;z-index:-1;inset:-4px -16px;pointer-events:none;
+    background:linear-gradient(transparent,#ffffffdd 34% 66%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent);
+  }
+}
+h1,.type,#person,#spheres{display:block;position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;font:inherit}
+h1{pointer-events:none}
+.type{overflow:visible}
+#wordmark{fill:#000;font-family:"Instrument Sans",sans-serif;font-size:120px;font-weight:400;font-variation-settings:"wdth" 100;letter-spacing:-4.8px}
+#wordmark text{cursor:text;pointer-events:visiblePainted;user-select:text;-webkit-user-select:text;white-space:pre}
+#closet{fill:var(--type-pink);font:italic 400 120px "Instrument Serif",serif;letter-spacing:-.5px}
+::selection{background:#f5bdfb88;color:#171717}
+
+#person{z-index:2;pointer-events:none;user-select:none;-webkit-user-select:none}
+#stage.portrait #person{transform:translateY(var(--body-y)) scale(var(--body-scale));transform-origin:center}
+.actor{position:absolute;inset:0;opacity:0;pointer-events:none}
+.actor.current{z-index:1;opacity:1}
+.actor.current.waiting-for-entrance{opacity:0}
+.source{position:absolute;pointer-events:none}
+.source video,.source img{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;object-fit:contain;background:transparent;pointer-events:none;-webkit-user-drag:none}
+.source video{opacity:0}
+.source img:not([src]){visibility:hidden}
+.source.ready video{opacity:1}
+.source.ready img{visibility:hidden}
+video::-webkit-media-controls,video::-webkit-media-controls-start-playback-button{display:none!important}
+#spheres{z-index:3;pointer-events:none;-webkit-user-select:none;user-select:none}
+.sphere{
+  position:absolute;display:block;pointer-events:none;
+  width:7.29166667%;aspect-ratio:1;border-radius:50%;
+  transform:translate(-50%,-50%);background:rgba(255,255,255,.03);
+  box-shadow:.04557cqw .13672cqw .27344cqw -.09115cqw #1a1a1a0d,.09115cqw .45573cqw .6836cqw -.27344cqw #14141412;
+}
+.orb,.orb-wall,.glass-reflection,.mirror,.inner,.refraction,.glint,.cast,.shine,.prism{position:absolute;inset:0;display:block;border-radius:inherit;pointer-events:none}
+.orb{overflow:hidden;isolation:isolate}
+.orb-wall,.glint,.shine{transform:rotate(var(--angle))}
+.orb::before{content:"";position:absolute;inset:0;background:rgba(245,245,245,.68)}
+.refraction{height:100%;width:100%;overflow:hidden}
+.refraction use{pointer-events:none!important}
+.refraction .light{fill:#f8f8f8}
+.refraction .print{opacity:.38}
+.inner{transform:rotate(var(--angle))}
+.item,.mirror-item{display:block;position:absolute;object-fit:contain;left:50%;top:50%;width:60%;height:60%;transform:translate(-50%,-50%);-webkit-user-drag:none}
+.inner.pair .item,.cast.pair .mirror-item{width:34.285714%;height:34.285714%}
+:is(.inner,.cast).pair :is(.item,.mirror-item):first-child{left:62.85714%;top:33.57143%;transform:translate(-50%,-50%) rotate(10deg)}
+:is(.inner,.cast).pair :is(.item,.mirror-item):last-child{left:32.85714%;top:60.71429%;transform:translate(-50%,-50%) rotate(-10deg)}
+.glass-reflection{mask-image:var(--reflection-mask);mask-size:100% 100%;background:var(--echo);opacity:.24}
+.mirror{overflow:hidden;mask-image:radial-gradient(circle closest-side,transparent 66%,#0002 78%,#000b 90%,black 95%,transparent 100%)}
+.cast{opacity:.2;transform:rotate(var(--angle)) scale(-1.93,1.93);filter:blur(.103cqw) saturate(1.55)}
+.prism{background:var(--echo);mask-image:radial-gradient(circle closest-side,transparent 72%,#0001 81%,#000b 89%,#0004 93%,#000 96%,transparent 100%);opacity:.17;filter:saturate(1.48)}
+.orb-wall{box-shadow:inset .06836cqw .05922cqw .10484cqw -.01141cqw #ffffff87,inset 0 .15953cqw .50130cqw #1414140d,inset -.03646cqw -.05922cqw .09568cqw .01094cqw #ffffffde}
+.glint{background:url("art/glint.svg") 48.57143% 65.3368% / 82.4936% 88.3821% no-repeat}
+.pair .glint{background-image:url("art/glint-duo.svg")}
+.shine{
+  background:radial-gradient(ellipse 43% 8.5% at 50% 99%,#fff9,transparent 85%),
+             radial-gradient(ellipse 23% 9% at 50% 6%,#fff5,transparent);
+}
+/* The controls keep their own hit areas and never move the artboard.
+   As one dot contracts, the next stretches by exactly the same distance. */
+.dock{
+  --u:clamp(.84px,.0520833333vw,4px);
+  --cell:max(20px,calc(21 * var(--u)));
+  --dot:max(7px,calc(8.5 * var(--u)));
+  --hit:max(44px,calc(48 * var(--u)));
+  display:flex;align-items:center;justify-content:center;gap:calc(8 * var(--u));
+  position:absolute;z-index:5;left:50%;transform:translateX(-50%);width:max-content;
+  bottom:max(calc(env(safe-area-inset-bottom,0px) + 3px),min(2.2dvh,calc(5.6dvh - 27px)));
+  user-select:none;-webkit-user-select:none;
+}
+#letters{
+  display:flex;position:relative;align-items:center;contain:layout style;
+  width:calc((var(--count) + 1) * var(--cell));height:var(--hit);
+}
+.letter,.control{flex:none;position:relative;height:var(--hit);color:#363638}
+.control{border-radius:50%;width:var(--hit);isolation:isolate}
+.icon{width:max(16px,calc(18 * var(--u)));aspect-ratio:1;stroke-width:1.9;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.control::before{
+  content:"";position:absolute;z-index:-1;width:82%;aspect-ratio:1;border-radius:50%;
+  background:#f2f2f3;opacity:0;transition:opacity .16s;
+}
+.letter{width:var(--cell);font-size:max(11px,calc(12 * var(--u)));line-height:1;font-weight:500;letter-spacing:-.02em}
+.letter[aria-current]{width:calc(2 * var(--cell))}
+.live .letter{transition:width .36s cubic-bezier(.3,.05,.17,1)}
+.elapsed{
+  display:block;position:relative;overflow:hidden;pointer-events:none;
+  width:calc(100% - var(--cell) + var(--dot));height:var(--dot);
+  border-radius:999px;background:#c6c6ca;transform:scale(var(--size,1));
+  transition:background-color .14s ease,transform .18s ease;
+}
+.letter[aria-current] .elapsed{transform:none;background:#d6d6d9}
+.ink{
+  position:absolute;inset:0;border-radius:inherit;background:#151517;
+  opacity:0;transform:translateX(calc(var(--dot) - 100%));transition:opacity .1s;
+}
+.letter[aria-current] .ink{opacity:1;will-change:transform}
+.shot-key{
+  position:absolute;top:calc(50% + .5 * var(--dot) + 4 * var(--u));
+  pointer-events:none;color:#38383c;opacity:0;transform:translateY(-2px);
+  transition:opacity .11s,transform .16s var(--ease);
+}
+.letter:focus-visible{outline:0}
+.letter:focus-visible .elapsed{outline:2px solid #4169cf;outline-offset:2px}
+.letter:is(:focus-visible,.peek) .shot-key{opacity:1;transform:none}
+@media(hover:hover){
+  .control:hover::before{opacity:1}
+  .letter:not([aria-current]):hover .elapsed{background:#646469;transform:scale(1.08)}
+  .letter:hover .shot-key{opacity:1;transform:none}
+  #letters:has(.letter:hover) .letter:not(:hover) .shot-key{opacity:0}
+}
+#fallback{
+  position:absolute;left:50%;transform:translateX(-50%);bottom:max(85px,10%);z-index:6;
+  width:max-content;max-width:90vw;padding:9px 16px;background:#fff;border:1px solid #eee;
+  border-radius:22px;color:#414145;text-align:center;box-shadow:0 3px 14px #0001;
+}
+#retry{font-weight:600;margin-left:.45em}
+@media(max-width:559px){
+  .dock{--hit:46px;--cell:min(24px,(100vw - 100px) / 9);--dot:8px;gap:2px}
+  #letters{
+    width:calc((min(8,var(--count)) + 1) * var(--cell));
+    overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+    scrollbar-width:none;overflow-anchor:none;touch-action:pan-x pinch-zoom;
+  }
+  #letters::-webkit-scrollbar{display:none}
+  .letter{touch-action:pan-x pinch-zoom}
+}
+@media(max-height:560px) and (orientation:landscape){
+  .dock{--u:.82px;--hit:38px;--dot:7px;bottom:max(env(safe-area-inset-bottom,0px),2px)}
+  .letter{font-size:10px}
+  .shot-key{top:calc(50% + 5px)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important}
+  .shot-key{transform:none}
+}
+.outfit-film{position:absolute;object-fit:contain;background:transparent;pointer-events:none;opacity:0}
+.actor.changed .outfit-film{opacity:1}
+.actor.changed .source{opacity:0}
+/* The center transmits the live figure. A second, wider image only appears
+   inside the water wall. Both sit behind the unwarped garment and highlights. */
+.world,.environment{position:absolute;display:none;pointer-events:none}
+.scenery .world,.scenery .environment{display:block}
+.world{left:-50%;top:-50%;width:200%;height:200%;filter:url(#live-lens);opacity:.83}
+.environment{inset:0;width:100%;height:100%;opacity:.56;
+  mask-image:radial-gradient(circle closest-side,transparent 80%,#0002 86%,#000a 91%,#000 95%,transparent 100%);
+  filter:blur(.065cqw) saturate(1.32)}
+.refraction .print{opacity:.56}
+
+/* Create · 4582:111321. The wardrobe stays measured while out of view. */
+#showcase.on-create{background:#f9f8f5}
+.on-create :is(#stage,.dock,#fallback){visibility:hidden;pointer-events:none}
+.on-create #sections{z-index:5}
+#booth{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#booth svg{overflow:visible;position:absolute;inset:0;width:100%;height:100%}
+#booth text{user-select:text;-webkit-user-select:text;pointer-events:visiblePainted;cursor:text}
+.booth-serif{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;letter-spacing:-.04em}
+.booth-model{
+  position:absolute;
+  --booth-height:77dvh;
+  width:min(84vw,calc(var(--booth-height) / 1.4),calc((100dvh - 156px) / 1.4));
+  top:calc(50% + 1.65dvh);left:50%;transform:translate(-50%,-50%);
+  aspect-ratio:444 / 621.6
+}
+/* The cloth begins behind the top rail and stops inside the two jambs. */
+#pb-velvet-canvas{position:absolute;display:block;left:47%;top:15.55%;width:45.66%;height:77.48%}
+.velvet-ready .booth-drape{display:none}
+.booth-hanger{transform-origin:0 0;transform:rotate(-4deg)}
+@media(max-width:820px),(max-height:560px){
+  .booth-model{
+    top:calc(50% + 19px + (env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) / 2);
+    width:min(86vw,calc(var(--booth-height) / 1.4),calc((100dvh - 110px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) / 1.4))
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+  .booth-model{animation:pb-arrive 360ms cubic-bezier(.22,.73,.15,1) both}
+  .booth-lamp{animation:pb-light 520ms 100ms ease-out backwards,pb-warm 3.8s .62s ease-in-out infinite}
+  .booth-sheen{animation:pb-catch 6.35s 1.745s ease-in-out infinite}
+  .booth-hanger{animation:pb-settle 1700ms 45ms cubic-bezier(.4,0,.48,1) backwards,pb-sway 6.35s 1.745s ease-in-out infinite}
+  .booth-print{animation:pb-feed 1900ms 680ms linear both}
+}
+@keyframes pb-arrive{from{opacity:0;transform:translate(-50%,calc(-50% + 10px))}}
+@keyframes pb-light{0%{opacity:.36}36%{opacity:.96}52%{opacity:.72}100%{opacity:1}}
+/* The tube stays lit. Irregular short dips also reach the chrome lip below. */
+@keyframes pb-warm{
+  0%,6%,15%,28%,36%,51%,64%,78%,91%,100%{opacity:1}
+  10%{opacity:.66}20%{opacity:.84}24%{opacity:.95}
+  32%{opacity:.58}39%{opacity:.72}44%{opacity:.97}
+  56%{opacity:.72}61%{opacity:.95}69%{opacity:.64}
+  83%{opacity:.8}95%{opacity:.68}
+}
+@keyframes pb-catch{0%,100%{opacity:.35}23%{opacity:.08}64%{opacity:.57}}
+@keyframes pb-sway{0%,100%{transform:rotate(-4deg)}23%{transform:rotate(-2.1deg)}64%{transform:rotate(-5.55deg)}}
+@keyframes pb-settle{
+  0%{transform:rotate(-10deg)}27%{transform:rotate(1.25deg)}
+  52%{transform:rotate(-6.5deg)}73%{transform:rotate(-2.95deg)}
+  90%{transform:rotate(-4.35deg)}100%{transform:rotate(-4deg)}
+}
+/* The paper advances in four short pulls, then stays tucked in its slot. */
+@keyframes pb-feed{
+   0%{transform:translateY(-212px)}21%,25%{transform:translateY(-163px)}
+   46%,50%{transform:translateY(-114px)}71%,75%{transform:translateY(-65px)}
+   98%{transform:translateY(1px)}100%{transform:translateY(0)}
+}
