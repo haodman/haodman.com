@@ -244,7 +244,7 @@
     return !!window.GlassClips&&!stage.classList.contains('portrait')&&(!variations||
       (key!=='D'&&key!=='D-blue'&&tier==='fine'));
   }
-  function lead(key,duration){
+  function lead(key,duration,automatic){
     if(!remote)return Math.min(duration*.48,1.15);
     const profile=profileFor(key);
     const bytes=rendition(key,profile)[1];
@@ -252,7 +252,12 @@
     const mbps=Math.max(.7,Math.min(32,rate||link?.downlink||8));
     const transfer=(bytes+reserve)*8/(mbps*1e6);
     const setup=Math.max(.45,Math.min(1,(link?.rtt||80)/1000+.43));
-    const minimum=profile==='fine'||profile==='screen'?2.35:1.75;
+    // A short outage can erase the entire download window for a small
+    // next clip. Use idle bandwidth earlier on a slow, continuous play.
+    // Leave taps, explicit quality settings and data saving alone.
+    const smallNext=automatic&&variations&&!override&&!hinted()&&!available.has(key)&&
+      rate>0&&rate<2.7&&bytes<350000;
+    const minimum=smallNext?4.45:profile==='fine'||profile==='screen'?2.35:1.75;
     return Math.min(duration-.45,Math.max(minimum,transfer*1.38+setup));
   }
   function canQueue(film,seconds){

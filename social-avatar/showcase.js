@@ -220,7 +220,7 @@
     const next=ahead(current.i);
     forecast=Delivery.rate;
     preloadAt=spare().i===next&&(spare().release||!spare().film.error&&spare().film.currentTime<.01)?
-      Infinity:seconds-Delivery.lead(shots[next].key,seconds);
+      Infinity:seconds-Delivery.lead(shots[next].key,seconds,current.automatic);
   }
   function prefetch(t){
     if(holding||target!==current.i||away())return;
@@ -420,7 +420,7 @@
       other.el.setAttribute('aria-hidden','true');
       other.box.removeAttribute('id');other.film.removeAttribute('id');
     }
-    current=slot;slot.monitor=false;seconds=shots[slot.i].duration;holding=false;
+    current=slot;slot.automatic=natural;slot.monitor=false;seconds=shots[slot.i].duration;holding=false;
     Delivery.select(slot.profile);
     slot.el.classList.add('current');
     slot.el.removeAttribute('aria-hidden');slot.box.id='source';slot.film.id='film';
