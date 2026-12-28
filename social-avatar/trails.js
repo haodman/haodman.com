@@ -47,7 +47,8 @@
       if(src!==film&&!src.naturalWidth)return;
       paint.globalCompositeOperation='source-over';
       paint.clearRect(0,0,mask.width,mask.height);
-      paint.drawImage(src,(px-x)*sx,(py-y)*sy,pw*sx,ph*sy);
+      const [u,v,rx,ry]=src.viewport||[0,0,1,1];
+      paint.drawImage(src,(px+u*pw-x)*sx,(py+v*ph-y)*sy,pw*rx*sx,ph*ry*sy);
       paint.globalCompositeOperation='source-in';
       paint.fillStyle='#f4b6fb';
       paint.fillRect(0,0,mask.width,mask.height);
@@ -65,6 +66,8 @@
     const clip=clips?.[tag];
     const live=bounds?.[tag];
     if(!film||(!clip&&!live))return;
+    const frameWidth=window.Closet.shots[slot.i].place[2]*(film.viewport?.[2]||1);
+    if(Optics.trail(film,dir,animation,mode,frameWidth))return;
     const exit=mode==='exit',intro=mode==='intro';
     const area=live?.[exit?1:0];
     const stamp=area&&liveMask(slot,film,area,exit);
@@ -100,7 +103,7 @@
       const t=(animation.currentTime||0)-delay;
       if(t>=end||animation.playState==='idle'||document.hidden)return clean();
       id=requestAnimationFrame(frame);
-      if(t<0)return;
+      if(t<0||exit&&t===0)return;
       const tile=stamp?stamp():sheet;
       if(!tile||!stamp&&(!tile.complete||!tile.naturalWidth))return;
       const f=exit?frozen:find(frames,film.currentTime-offset);

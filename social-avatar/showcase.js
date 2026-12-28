@@ -7,6 +7,7 @@
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let seconds=shots[0].duration;
   const index=new Map(shots.map((s,i)=>[s.key,i]));
+  const mobileSafari=Delivery.remote&&Delivery.touchApple;
   const ahead=(i,n=1)=>(i+n+shots.length)%shots.length;
   const caption=shot=>[shot.key,shot.style,shot.title].join(' · ');
   const narrowRail=matchMedia('(max-width:559px)');
@@ -67,12 +68,32 @@
   }
   let current=null,target=0,running=true,wantsSound=true,blocked=false;
   let generation=0,timer=0,raf=0,preloadAt=Infinity,wind=null,holding=false;
-  let lastChoice=-Infinity,queued=0;
+  let lastChoice=-Infinity,queued=0,manualCue=null,manualDir=1;
+  // Allow the small, authored anticipation to run while the next movie
+  // prepares. Never exit until its first picture is available.
+  function cueManual(old,dir){
+    if(!running||motion.matches||away()||!old||old.film.error)return;
+    manualDir=dir;
+    Optics.moving(84);
+    manualCue=old.el.animate([{transform:move(0)},{transform:move(7*dir,1)}],
+      {duration:34,easing:'ease-in-out',fill:'forwards'});
+    const anchor=document.timeline?.currentTime;
+    if(anchor!=null)manualCue.startTime=anchor;
+  }
   const actors=Array.from(root.querySelectorAll('.actor'),el=>{
     const box=el.querySelector('.source'),film=box.querySelector('video'),still=box.querySelector('img');
     const slot={el,box,film,still,i:-1,clothes:null,poster:0,profile:null};
     const gotPicture=()=>{
       if(film.readyState>=2&&!film.seeking&&film.videoWidth){
+        // On iOS, preload=auto often only loads the container. Stop the
+        // muted spare on its first decoded picture, with no cut to its pose.
+        if(slot.warming){
+          slot.warming=false;
+          if(slot!==current||slot.el.classList.contains('waiting-for-entrance')){
+            film.pause();
+            if(film.currentTime>.006){film.currentTime=0;return;}
+          }
+        }
         clearTimeout(slot.poster);
         box.classList.add('ready');
         slot.resolve?.();
@@ -88,9 +109,11 @@
     });
     film.addEventListener('ended',()=>advance(slot));
     film.addEventListener('error',()=>{
-      if(film.error&&(slot===current||slot.i===target))slot.loadPoster?.();
+      if(!film.error)return;
+      if(slot!==current&&rescueSpare(slot,0))return;
+      if(slot===current||slot.i===target)slot.loadPoster?.();
       slot.resolve?.();
-      if(slot===current&&slot.i===target&&film.error)failure(slot);
+      if(slot===current&&slot.i===target)failure(slot);
     });
     return slot;
   });
@@ -108,6 +131,7 @@
     const portrait=getComputedStyle(stage).getPropertyValue('--portrait').trim()==='1';
     const wasPortrait=stage.classList.contains('portrait');
     stage.classList.toggle('portrait',portrait);
+    let personUnit=unit;
     if(portrait){
       // Use the actual distance between safe-area controls. The same transform
       // covers both outfits, moving actors, the still fallback and the trails.
@@ -121,7 +145,8 @@
         word.setAttribute('transform','translate('+point(x,y).join(' ')+') scale('+(px/(120*unit))+') translate('+(-word.getAttribute('x'))+' '+(-word.getAttribute('y'))+')');
       };
       stage.style.setProperty('--body-y',(center-frame.top-frame.height/2)+'px');
-      stage.style.setProperty('--body-scale',body/(660*unit));
+      personUnit=body/660;
+      stage.style.setProperty('--body-scale',personUnit/unit);
       line('social',(width-size*2.49)/2,base,size);
       line('avatar',(width-size*2.76)/2,base+size*.835,size);
       const script=Math.min(size*.95,width*.29);
@@ -135,6 +160,7 @@
       for(const name of ['--body-y','--body-scale'])stage.style.removeProperty(name);
       Water.layout();
     }
+    Delivery.layout(personUnit);
     if(portrait||wasPortrait)window.Lettering?.align();
     return portrait;
   }
@@ -160,18 +186,35 @@
       if(s<1||dx||dy)fitted.set(shot.key,[cx+dx-w*s/2,cy+dy-h*s/2,w*s,h*s]);
     }
     for(const slot of actors)if(slot.i!==-1)place(slot.box,shots[slot.i]);
-    Optics.invalidate();
+    if(!portrait)Water.refresh();
+    Optics.setSize();
   }
   // Preparing a movie lays out one immutable rectangle. All subsequent movement
   // is on its parent, only during a hand-off, with no per-frame fitting.
+  function primeFrame(slot,opening=false){
+    if(!mobileSafari||!running||away()||slot.warming||(!opening&&slot===current)||
+      slot.film.error||slot.box.classList.contains('ready'))return;
+    const ticket=slot.warming={};
+    slot.film.muted=true;
+    slot.film.play().catch(()=>{
+      if(slot.warming===ticket)slot.warming=false;
+    });
+  }
+  function loadFilm(slot){
+    slot.warming=false;
+    Delivery.setVideo(slot.film,shots[slot.i].key,slot.profile);
+    if(slot.monitor)primeFrame(slot);
+  }
+  function prepareClothes(slot){
+    clearTimeout(slot.dressTimer);
+    slot.clothes??=Water.prepare(looks[shots[slot.i].look],slot.profile);
+  }
   function prepare(slot,i,force=false,automatic=false){
     const {box,still,film}=slot,shot=shots[i];
-    if(!force&&slot.i===i&&slot.release){slot.release();return;}
-    if(!force&&slot.i===i&&!film.error&&film.currentTime<.01&&!film.ended)return;
-    slot.release=null;
+    if(!force&&slot.i===i&&!film.error&&(slot.warming||film.currentTime<.01)&&!film.ended)return;
     slot.i=i;
     slot.monitor=automatic;
-    slot.profile=Delivery.profileFor(shot.key);
+    slot.profile=Delivery.profileFor(shot.key,automatic);
     slot.el.classList.toggle('one-take',!!shot.change&&Delivery.oneTake);
     film.pause();film.muted=true;
     box.classList.remove('ready');
@@ -182,34 +225,30 @@
     // second costume movie and the next actor all in the same paint.
     film.setAttribute('aria-label',caption(shot));
     slot.picture=new Promise(resolve=>{slot.resolve=resolve;});
-    const probe=automatic&&Delivery.checkLook(shot.key,slot.profile);
-    const began=performance.now();
-    if(!probe)Delivery.setVideo(film,shot.key,slot.profile);
-    slot.clothes=Water.prepare(looks[shot.look],slot.profile);
-    if(probe){
-      const launch=()=>{
-        if(slot.release!==launch)return;
-        slot.release=null;clearTimeout(timer);
-        // The wardrobe may finish decoding after the visitor has left the
-        // stage. Resume will schedule this spare again if it is still next.
-        if((away()||!running)&&slot.i!==target){
-          slot.i=-1;slot.monitor=false;return;
-        }
-        slot.profile=Delivery.afterLook(shot.key,slot.profile,slot.clothes,began);
-        box.dataset.quality=slot.profile;
-        Delivery.setVideo(film,shot.key,slot.profile);
-      };
-      slot.release=launch;
-      const timer=setTimeout(launch,window.closetStoreReady?350:840);
-      slot.clothes.ready.then(launch);
-    }
-    const ready=slot.resolve;
+    // Queue the movie first. A slow clothing thumbnail must never delay
+    // the first byte or determine the picture quality of a complete video.
+    loadFilm(slot);
+    clearTimeout(slot.dressTimer);
+    slot.clothes=null;
+    // The browser queues images before video in the same event turn.
+    // A direct tap can always bring this work forward at activation.
+    if(automatic&&Delivery.remote){
+      slot.dressTimer=setTimeout(()=>prepareClothes(slot),Delivery.rate&&Delivery.rate<3.5?380:85);
+    }else prepareClothes(slot);
+    // A retry can replace a decoded movie before this poster finishes.
+    // Signal the latest wait for this selection only, never a later tap.
+    const selection=slot.selection={};
+    const ready=()=>{if(selection===slot.selection)slot.resolve?.()};
     clearTimeout(slot.poster);
     still.removeAttribute('src');
     slot.loadPoster=()=>{
-      if(slot.i!==i||box.classList.contains('ready')||still.hasAttribute('src'))return;
+      if(slot.selection!==selection||box.classList.contains('ready')||still.hasAttribute('src'))return;
       still.src=Delivery.posters[shot.key];
-      still.decode().then(ready,()=>{});
+      still.decode().then(ready,()=>{
+        // Keep the outgoing frame visible on a broken poster. A real
+        // frame (or the video's own error state) releases the handoff.
+        if(slot.selection===selection)still.removeAttribute('src');
+      });
     };
     Optics.prepare(shot.key,0,slot.profile);
     if(!motion.matches)Trails.prepare(shot.key);
@@ -219,22 +258,33 @@
   function nextUp(){
     const next=ahead(current.i);
     forecast=Delivery.rate;
-    preloadAt=spare().i===next&&(spare().release||!spare().film.error&&spare().film.currentTime<.01)?
-      Infinity:seconds-Delivery.lead(shots[next].key,seconds,current.automatic);
+    const standby=spare();
+    if(standby.i===next&&!standby.film.error&&(standby.warming||standby.film.currentTime<.01)){
+      preloadAt=Infinity;
+      primeFrame(standby);
+    }else preloadAt=seconds-Delivery.lead(shots[next].key,seconds);
+  }
+  function rescueSpare(slot,remaining){
+    const tier=Delivery.rescue(slot.film,remaining);
+    if(!tier)return false;
+    slot.monitor=false;
+    slot.profile=slot.box.dataset.quality=tier;
+    // A tap may be awaiting the original promise when an upgrade fails.
+    // Replace only a promise that has already delivered a video frame.
+    if(slot.box.classList.contains('ready')){
+      slot.box.classList.remove('ready');
+      slot.picture=new Promise(resolve=>{slot.resolve=resolve;});
+    }
+    loadFilm(slot);
+    primeFrame(slot);
+    return true;
   }
   function prefetch(t){
     if(holding||target!==current.i||away())return;
     if(preloadAt===Infinity){
       const slot=spare();
-      if(!slot.monitor||slot.release||slot.i!==ahead(current.i))return;
-      const tier=Delivery.rescue(slot.film,seconds-t);
-      if(tier){
-        slot.monitor=false;
-        slot.profile=slot.box.dataset.quality=tier;
-        slot.box.classList.remove('ready');
-        slot.picture=new Promise(resolve=>{slot.resolve=resolve});
-        Delivery.setVideo(slot.film,shots[slot.i].key,tier);
-      }
+      if(!slot.monitor||slot.i!==ahead(current.i))return;
+      rescueSpare(slot,seconds-t);
       return;
     }
     if(Delivery.rate!==forecast)nextUp();
@@ -272,7 +322,7 @@
       slot.el.classList.remove('waiting-for-entrance');
       slot.el.getAnimations().forEach(a=>a.cancel());
     }
-    wind=null;
+    wind=manualCue=null;
     Water.settle();
   }
   function failure(slot) {
@@ -309,7 +359,13 @@
     }
     if(token===generation&&running&&!away())clock();
   }
+  function stopStandby(){
+    if(!mobileSafari||!current)return;
+    const slot=spare();
+    if(slot.warming){slot.warming=false;slot.film.pause();}
+  }
   function pause(){
+    stopStandby();
     running=false;current?.film.pause();window.Costume?.hold();stopClock();settle();sync();
   }
   function resume(){
@@ -330,15 +386,19 @@
     wind=slot.el.animate([{transform:move(0)},{transform:move(21,3)}],
       {duration:ms,easing:'cubic-bezier(.35,0,.46,1)',fill:'forwards'});
   }
-  function handoff(old,next,dir,natural,pulled,rapid) {
+  function handoff(old,next,dir,natural,pulled,rapid,cue) {
     // Consecutive takes of the same pose cut on the beat with matching feet.
     if(!running||motion.matches||away()||old===next)return [0,0];
     if(old&&natural&&match(old.i,next.i))return [0,0];
-    const lead=!old||pulled||rapid?0:102;
+    // A tap is already an anticipation cue. Keep a brief pull-back and
+    // preserve the full authored wind-up when advancing automatically.
+    const lead=!old||pulled||rapid?0:natural?102:Math.max(0,34-(cue?.localTime||0));
+    const phase=cue?.progress||0;
+    const pull=natural?21:7, lift=natural?3:1;
     const x=(n,y)=>move(n*dir,y);
     const out=old?.el,into=next.el;
-    const px=$('stage').getBoundingClientRect().width/1920;
     if(!old){
+      const px=$('stage').getBoundingClientRect().width/1920;
       // The first body begins entirely outside the viewport. The first
       // decoded image and the titles are ready before releasing this cue.
       const offscreen=Math.max(1180,innerWidth/(2*px)+220);
@@ -353,11 +413,15 @@
       Trails.mount(next,dir,arrival,'intro');
       return [dir,0];
     }
-    $('person').animate([{zIndex:4},{zIndex:4}],{delay:lead+36,duration:252});
-    if(lead)out.animate([{transform:x(0),opacity:1},{transform:x(21,3),opacity:1}],
+    // Use the same timeline tick for the 3D handoff, including engines
+    // that defer starting composited WAAPI animations to a later frame.
+    const batch=!natural&&!rapid?document.timeline?.currentTime:null;
+    const front=$('person').animate([{zIndex:4},{zIndex:4}],{delay:lead+29,duration:259});
+    const held=cue?move(7*manualDir*phase,phase):x(0);
+    const pullback=lead&&out.animate([{transform:held,opacity:1},{transform:x(pull,lift),opacity:1}],
       {duration:lead,easing:'ease-in-out'});
     const exit=out.animate([
-      {transform:rapid?x(0):x(21,3),opacity:1,easing:easeIn},
+      {transform:rapid||(!lead&&cue)?held:x(pull,lift),opacity:1,easing:easeIn},
       {transform:x(-226,-12),opacity:1,offset:.48,easing:'cubic-bezier(.25,.27,.65,.65)'},
       {transform:x(-616,-26),opacity:1,offset:.777},
       {transform:x(-846,-28),opacity:0}
@@ -370,6 +434,10 @@
       {transform:x(-17,-3),opacity:1,offset:.627,easing:'cubic-bezier(.34,0,.16,1)'},
       {transform:x(0),opacity:1}
     ],{duration:510,delay:lead+29,fill:'backwards'});
+    if(batch!=null){
+      if(pullback)pullback.startTime=batch;
+      front.startTime=exit.startTime=arrival.startTime=batch;
+    }
     Trails.mount(next,dir,arrival,'entry');
     return [dir,lead+45];
   }
@@ -387,14 +455,26 @@
     if(left<=.001){advance(current);return;}
     timer=setTimeout(boundary,Math.max(3,Math.min(820,1000*left-3)));
   }
-  function draw(){
+  // A dormant WebKit worker can delay its first Range response by about
+  // a second. Open only its local media store once near a cut. This does
+  // not start a download, read the video body, or run while off-screen.
+  let primedFor=-1;
+  function primeStore(){
+    if(!window.closetStoreReady)return;
+    try{navigator.serviceWorker.controller?.postMessage({type:'prepare-media-store'});}catch{}
+  }
+  function draw(ts){
     raf=0;
     const {i,film}=current;
     if(!running||away()||film.paused)return;
     const t=film.currentTime;
     if(t>=seconds){advance(current);return;}
     window.Costume?.update(t);
+    window.Optics?.follow?.(film,ts);
     prefetch(t);
+    if(!holding&&primedFor!==generation&&t>=seconds-1.04){
+      primedFor=generation;primeStore();
+    }
     if(!holding&&t>=seconds-.125)anticipate(current);
     if(!holding)progress(i,t);
     gain(film,t);
@@ -413,6 +493,8 @@
   function activate(slot,old,dir,natural,token,rapid){
     if(generation!==token)return;
     const pulled=natural&&!!wind;
+    const cue=manualCue?.effect.getComputedTiming();
+    slot.warming=false;
     if(old)freeze(old);
     settle();
     for(const other of actors){
@@ -420,16 +502,18 @@
       other.el.setAttribute('aria-hidden','true');
       other.box.removeAttribute('id');other.film.removeAttribute('id');
     }
-    current=slot;slot.automatic=natural;slot.monitor=false;seconds=shots[slot.i].duration;holding=false;
+    current=slot;slot.monitor=false;seconds=shots[slot.i].duration;holding=false;
+    prepareClothes(slot);
     Delivery.select(slot.profile);
     slot.el.classList.add('current');
     slot.el.removeAttribute('aria-hidden');slot.box.id='source';slot.film.id='film';
     sync();
     const enter=()=>{
       if(token!==generation)return;
+      slot.warming=false;
       slot.el.classList.remove('waiting-for-entrance');
       const start=performance.now();
-      const [direction,delay]=handoff(old,slot,dir,natural,pulled,rapid);
+      const [direction,delay]=handoff(old,slot,dir,natural,pulled,rapid,cue);
       Optics.moving?.(direction?760:0);
       if(direction)window.Lettering?.enter(direction,delay,!old);
       if(old)slot.clothes.ready.then(()=>{
@@ -446,6 +530,7 @@
       Water.paint(slot.clothes);
       if(!motion.matches){
         slot.el.classList.add('waiting-for-entrance');
+        primeFrame(slot,true);
         const timeout=ms=>new Promise(resolve=>setTimeout(resolve,ms));
         Promise.all([Promise.race([slot.picture,timeout(Delivery.oneTake?2600:900)]),
           Promise.race([window.Lettering?.ready||document.fonts.ready,timeout(900)])]).then(()=>{
@@ -462,7 +547,10 @@
     const token=++generation;
     target=i;holding=true;
     preloadAt=Infinity;
-    if(!natural)settle();
+    // A second selection can arrive before the first picture. Keep
+    // the old pose until the final choice is ready, even on reversal.
+    const carrying=manualCue&&old&&!force&&old.i!==i;
+    if(!natural&&!carrying)settle();
     $('fallback').hidden=true;
     if(force)running=true;
     // A manual jump may need the network. Let the previous image keep
@@ -472,8 +560,8 @@
     if(old&&old.i===i&&!force&&!old.film.error){
       window.Costume?.restart();
       old.film.currentTime=0;
-      Water.paint(old.clothes);
       holding=false;Optics.moving?.(0);sync();
+      old.clothes.ready.then(()=>{if(token===generation)Water.paint(old.clothes);});
       if(running){play();nextUp();}
       return;
     }
@@ -484,8 +572,13 @@
       // Under a 1 Mbps cap the regular poster would race the first frame
       // for 45 KB, often finishing after the movie is already visible.
       const slow=Delivery.rate>0&&Delivery.rate<1.5;
-      next.poster=setTimeout(next.loadPoster,old?750:Delivery.oneTake?(slow?1950:910):490);
+      next.poster=setTimeout(next.loadPoster,old?(mobileSafari?180:750):Delivery.oneTake?(slow?1950:1350):490);
     }
+    // Direct taps can arrive before the automatic preload, including
+    // during an earlier manual jump. Start decoding before waiting on iOS.
+    if(old)primeFrame(next);
+    if(old&&!carrying&&!natural&&!force&&!rapid&&!next.film.error&&!next.box.classList.contains('ready')&&
+        !(next.still.complete&&next.still.naturalWidth))cueManual(old,dir);
     const enter=()=>activate(next,old,dir,natural,token,rapid);
     if(!old||next.box.classList.contains('ready')||next.film.error||
         next.still.complete&&next.still.naturalWidth)enter();
@@ -499,7 +592,7 @@
     // for every skipped letter. Acknowledge each press, load the final choice.
     clearTimeout(queued);preloadAt=Infinity;
     generation++;target=i;holding=true;indicate(i);
-    queued=setTimeout(()=>go(i,dir,false,false,true),150);
+    queued=setTimeout(()=>go(i,dir,false,false,true),72);
   }
   function step(dir){choose(ahead(target,dir),dir);}
   function unlock(){
@@ -552,6 +645,7 @@
   function updateVisibility(){
     if(away()){
       touch=null;
+      stopStandby();
       current?.film.pause();
       window.Costume?.hold();
       stopClock();settle();
@@ -560,6 +654,7 @@
       go(target);
     }else{
       Optics.invalidate();
+      if(running)primeStore();
       if(holding)go(target);
       else if(running){
         if(current.film.ended||current.film.currentTime>=seconds)advance(current);
@@ -570,14 +665,19 @@
   }
   document.addEventListener('visibilitychange',updateVisibility);
   window.addEventListener('closet-section',updateVisibility);
-  motion.addEventListener('change',e=>{if(e.matches)settle();});
+  motion.addEventListener('change',e=>{
+    // An opening still waiting for its first frame has no animation
+    // to cancel. Keep its start cue so playback can begin without motion.
+    if(e.matches&&!current?.el.classList.contains('waiting-for-entrance'))settle();
+    Optics.invalidate();
+  });
   // Old review bookmarks could carry a letter. Every visit starts on the
   // opening shot, and the carousel leaves the browser address untouched.
   if(/^#[a-z]\d?$/i.test(location.hash))try{
     history.replaceState(null,'',location.href.split('#')[0]);
   }catch{}
-  Delivery.start();
   measureActions();
+  Delivery.start();
   const layoutObserver=new ResizeObserver(measureActions);
   for(const node of [root,$('stage'),$('sections'),dock])layoutObserver.observe(node);
   // Do not block the title, navigation or non-WebKit first paint on cache

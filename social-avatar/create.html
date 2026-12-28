@@ -107,8 +107,6 @@ button:focus-visible{outline:2px solid #456fea}
   /* The 140-unit diameter, highlights and optical sampling area scale
      together. At 390 CSS px the glass measures 72 px across. */
   #stage{--portrait:1;width:min(254vw,184vh);width:min(254vw,184dvh)}
-  #stage.portrait .world{opacity:.55}
-  #stage.portrait .environment{opacity:.45}
   #stage.portrait ~ .dock::after{
     content:"";position:absolute;z-index:-1;inset:-4px -16px;pointer-events:none;
     background:linear-gradient(transparent,#ffffffdd 34% 66%,transparent);
@@ -144,6 +142,9 @@ video::-webkit-media-controls,video::-webkit-media-controls-start-playback-butto
 }
 .orb,.orb-wall,.glass-reflection,.mirror,.inner,.refraction,.glint,.cast,.shine,.prism{position:absolute;inset:0;display:block;border-radius:inherit;pointer-events:none}
 .orb{overflow:hidden;isolation:isolate}
+.finish{display:block;position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+#stage.portrait .sphere,#stage.portrait .finish{will-change:transform}
+#stage.portrait .refraction,#stage.portrait .world,#stage.portrait .environment{transform:translateZ(0)}
 .orb-wall,.glint,.shine{transform:rotate(var(--angle))}
 .orb::before{content:"";position:absolute;inset:0;background:rgba(245,245,245,.68)}
 .refraction{height:100%;width:100%;overflow:hidden}
@@ -311,6 +312,11 @@ video::-webkit-media-controls,video::-webkit-media-controls-start-playback-butto
    46%,50%{transform:translateY(-114px)}71%,75%{transform:translateY(-65px)}
    98%{transform:translateY(1px)}100%{transform:translateY(0)}
 }
+
+.lens-paper{position:absolute;width:7.29166667%;aspect-ratio:1;border-radius:50%;overflow:hidden;pointer-events:none;background:rgba(245,245,245,.68)}
+.lens-paper ~ .sphere .orb::before{display:none}
+.lens-display{position:absolute;pointer-events:none}
+.one-frame .sphere .world,.one-frame .sphere .environment{display:none}
 
   </style>
 </head>
