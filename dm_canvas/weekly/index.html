@@ -327,7 +327,7 @@ dialog:has(#sections) #body{display:flex;flex-direction:column;min-height:0;flex
 <dialog id="modal" aria-labelledby="heading"><div class="horizontal"><h2 id="heading"></h2><button class="round" id="close" aria-label="关闭"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div id="body"></div></dialog>
 <div class="tooltip" role="tooltip" id="tip" hidden></div>
 <script>
-const store={"rows":[["2026-11-04",2122,1227,13861,1225],["2026-11-05",2013,1161,13605,1172],["2026-11-06",2057,1177,14119,1188],["2026-11-07",2395,1378,15822,1375],["2026-11-08",2420,1453,14929,1348],["2026-11-09",2248,1323,14007,1239],["2026-11-10",2144,1303,14104,1206],["2026-11-11",2135,1251,14225,1156],["2026-11-12",2153,1307,13804,1186],["2026-11-13",2291,1363,14562,1304],["2026-11-14",2417,1468,15383,1323],["2026-11-15",2492,1502,15294,1349],["2026-11-16",2307,1390,14354,1324],["2026-11-17",1939,1141,13218,1111],["2026-11-18",1884,1081,13471,1065],["2026-11-19",1849,1044,13057,1043],["2026-11-20",1927,1137,13716,1076],["2026-11-21",2120,1256,14911,1160],["2026-11-22",2160,1269,14667,1213],["2026-11-23",2034,1181,13858,1136],["2026-11-24",2098,1266,13945,1209],["2026-11-25",2043,1197,14023,1207],["2026-11-26",1890,1071,13984,1093],["2026-11-27",2116,1219,14726,1217],["2026-11-28",2310,1359,15849,1352],["2026-11-29",2306,1373,15355,1304],["2026-11-30",2097,1196,14580,1192],["2026-12-01",2009,1139,14505,1200],["2026-12-02",1969,1117,14505,1168],["2026-12-03",1910,1112,14511,1081],["2026-12-04",1979,1132,14887,1165],["2026-12-05",2080,1189,15503,1223],["2026-12-06",2016,1121,14726,1213],["2026-12-07",1967,1147,14863,1233],["2026-12-08",1943,1122,14881,1251],["2026-12-09",1955,1178,15024,1187],["2026-12-10",1882,1048,14552,1159],["2026-12-11",1948,1117,15339,1194],["2026-12-12",2084,1226,15533,1316],["2026-12-13",2089,1188,15643,1281],["2026-12-14",2158,1265,15516,1291],["2026-12-15",2149,1272,15629,1304],["2026-12-16",2092,1261,15362,1262],["2026-12-17",2131,1203,15535,1318],["2026-12-18",2101,1232,15373,1253],["2026-12-19",2040,1224,14918,1222],["2026-12-20",2072,1258,15407,1273],["2026-12-21",2189,1321,15816,1332],["2026-12-22",2115,1289,15948,1285],["2026-12-23",2266,1384,17753,1424],["2026-12-24",2195,1333,18138,1352],["2026-12-25",1753,1047,15946,1100],["2026-12-26",1955,1189,15599,1204],["2026-12-27",2090,1305,15973,1310],["2026-12-28",2243,1388,16256,1332]],"target":62,"startTarget":10,"startTargetTentative":true};
+const store={"rows":[["2026-11-04",2122,1227,13861,1225],["2026-11-05",2013,1161,13605,1172],["2026-11-06",2057,1177,14119,1188],["2026-11-07",2395,1378,15822,1375],["2026-11-08",2420,1453,14929,1348],["2026-11-09",2248,1323,14007,1239],["2026-11-10",2144,1303,14104,1206],["2026-11-11",2135,1251,14225,1156],["2026-11-12",2153,1307,13804,1186],["2026-11-13",2291,1363,14562,1304],["2026-11-14",2417,1468,15383,1323],["2026-11-15",2492,1502,15294,1349],["2026-11-16",2307,1390,14354,1324],["2026-11-17",1939,1141,13218,1111],["2026-11-18",1884,1081,13471,1065],["2026-11-19",1849,1044,13057,1043],["2026-11-20",1927,1137,13716,1076],["2026-11-21",2120,1256,14911,1160],["2026-11-22",2160,1269,14667,1213],["2026-11-23",2034,1181,13858,1136],["2026-11-24",2098,1266,13945,1209],["2026-11-25",2043,1197,14023,1207],["2026-11-26",1890,1071,13984,1093],["2026-11-27",2116,1219,14726,1217],["2026-11-28",2310,1359,15849,1352],["2026-11-29",2306,1373,15355,1304],["2026-11-30",2097,1196,14580,1192],["2026-12-01",2009,1139,14505,1200],["2026-12-02",1969,1117,14505,1168],["2026-12-03",1910,1112,14511,1081],["2026-12-04",1979,1132,14887,1165],["2026-12-05",2080,1189,15503,1223],["2026-12-06",2016,1121,14726,1213],["2026-12-07",1967,1147,14863,1233],["2026-12-08",1943,1122,14881,1251],["2026-12-09",1955,1178,15024,1187],["2026-12-10",1882,1048,14552,1159],["2026-12-11",1948,1117,15339,1194],["2026-12-12",2084,1226,15533,1316],["2026-12-13",2089,1188,15643,1281],["2026-12-14",2158,1265,15516,1291],["2026-12-15",2149,1272,15629,1304],["2026-12-16",2092,1261,15362,1262],["2026-12-17",2131,1203,15535,1318],["2026-12-18",2101,1232,15373,1253],["2026-12-19",2040,1224,14918,1222],["2026-12-20",2072,1258,15407,1273],["2026-12-21",2189,1321,15816,1332],["2026-12-22",2115,1289,15948,1285],["2026-12-23",2266,1384,17753,1424],["2026-12-24",2195,1333,18138,1352],["2026-12-25",1753,1047,15946,1100],["2026-12-26",1955,1189,15599,1204],["2026-12-27",2090,1305,15973,1310],["2026-12-28",2243,1388,16256,1332]],"target":62,"startTarget":null,"startTargetTentative":false};
 const $=id=>document.getElementById(id),tip=$('tip'),modal=$('modal');
 const pct=(n,d=2)=>n.toFixed(d)+'%', signed=(v,d=2)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d), fmt=n=>n.toLocaleString('en-US');
 function choose(a,b,onB){$(a).setAttribute('aria-pressed',!onB);$(b).setAttribute('aria-pressed',onB);$(a).parentElement.classList.toggle('second',onB)}
@@ -416,6 +416,9 @@ function draw(k,arr,active){
  if(t!=null)vs.push(t);
  const hi=Math.max(...vs),lo=Math.min(...vs),range=Math.max(.8,hi-lo);
  const ys=v=>v==null?base:bottom-(bottom-top)*(v-lo)/range;
+ // A pending goal has a screen position only, never a synthetic rate
+ const pending=j=>isKey&&arr[j].goal&&t==null;
+ const pointY=j=>pending(j)?top:ys(a[j]);
  const L=(x,y,u,v,c,width=1,dash='')=>path('M'+x+' '+y+'L'+u+' '+v,c,width,dash?'stroke-dasharray="'+dash+'"':'');
  const hollow=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" fill="#fff" stroke="'+gray+'" stroke-width="1.65" r="3.4"/>';
  const label=(x,y,title,c=muted,sz=12,weight=450)=>text(x,y,title,sz,c,weight);
@@ -445,15 +448,16 @@ function draw(k,arr,active){
   else g+=dot(xs(idx),ys(a[idx]),3.5,color,1);
   idx=end+1;
  }
- if(isKey&&a[3]!=null&&t!=null)g+=path(smooth([[xs(3),ys(a[3])],[xs(4),ys(t)]]),color,2,'stroke-dasharray="4 5"');
+ if(isKey&&a[active]!=null)g+=path(smooth([[xs(active),pointY(active)],[xs(m-1),pointY(m-1)]]),color,2,'stroke-dasharray="4 5"');
  const steps=Math.max(1,Math.ceil((m-1)/Math.max(2,Math.floor((w-2*edge)/50))));
  for(let j=0;j<m;j++){
-  const q=arr[j],x=xs(j),v=a[j],y=ys(v),isLast=j===active;
+  const q=arr[j],x=xs(j),v=a[j],y=pointY(j),isLast=j===active;
   if(isKey){
-   if(v==null)g+=hollow(x,y);
+   const missing=v==null&&!q.goal;
+   if(missing)g+=hollow(x,y);
    else g+=dot(x,y,q.goal?5:4.5,color,1.8)+(q.goal?dot(x,y,2.2,'white',0):'');
    const fs=w<313?11:12;
-   g+=label(x,y-12,v==null?(q.goal?'待定':'暂无数据'):pct(v,q.goal?0:2),v==null?'#75818c':ink,fs,v==null?450:610)
+   g+=label(x,y-12,missing?'暂无数据':pending(j)?'?%':q.goal?v+'%':pct(v),missing?'#75818c':ink,fs,missing?450:610)
      +label(x,h-4,q.name,muted,fs);
   }else{
    if(isLast&&v!=null)g+=dot(x,y,9,color+'1c',0)+dot(x,y,5,color,1.75);
@@ -475,9 +479,9 @@ function draw(k,arr,active){
  const goalView=(target)=>{
   const actual=latest?.vals[k]??null;
   const when=actual==null?'2027 Q1':'周均 · '+latest.span;
-  const goal=target==null?'Q1 目标待定':(isTentative(k)?'Q1 暂定目标 ':'Q1 目标 ')+pct(target,0);
+  const goal=target==null?'Q1 目标待定':(isTentative(k)?'Q1 暂定目标 ':'Q1 目标 ')+target+'%';
   const gap=target==null||actual==null?null:+(target-actual).toFixed(2);
-  const note=actual==null?'暂无完整周数据':gap==null?'最近完整周':gap===0?'已达目标':(gap>0?'还差 ':'已超出 ')+Math.abs(gap).toFixed(2)+' 个百分点';
+  const note=actual==null?'暂无完整周数据':gap==null?'虚线仅表示提升方向':gap===0?'已达目标':(gap>0?'还差 ':'已超出 ')+Math.abs(gap).toFixed(2)+' 个百分点';
   return {actual,when,goal,note};
  };
  let selected=-1;
@@ -513,12 +517,12 @@ function draw(k,arr,active){
   el.setAttribute('aria-describedby',box.id);
  }
  function show(j,highlight=true){
-  const x=xs(j),y=ys(a[j]);
+  const x=xs(j),y=pointY(j);
   el.setAttribute('aria-valuenow',String(j));el.setAttribute('aria-valuetext',summary(j).join(' '));
   if(highlight){
    marker.firstElementChild.setAttribute('d','M0 '+(isKey?y:4)+'V'+base);
    marker.setAttribute('transform','translate('+x+' 0)');marker.lastElementChild.setAttribute('cy',y);
-   const tone=a[j]==null?gray:color, hollow=arr[j].goal||a[j]==null;
+   const tone=a[j]==null&&!arr[j].goal?gray:color, hollow=arr[j].goal||a[j]==null;
    const point=marker.lastElementChild,halo=point.previousElementSibling;
    halo.setAttribute('cy',y);halo.setAttribute('fill',tone);
    point.setAttribute('fill',hollow?'white':tone);
@@ -604,6 +608,7 @@ function gapText(value){
  return gap===0?'已达 Q1 发送率目标 '+store.target+'%':(gap>0?'距':'超过')+' Q1 发送率目标 '+store.target+'%'+(gap>0?' 还差 ':' ')+Math.abs(gap).toFixed(2)+' 个百分点';
 }
 function startGapText(value){
+ if(store.startTarget==null)return 'Q1 发起率目标待定';
  const gap=+(store.startTarget-value).toFixed(2);
  return 'Q1 发起率'+(isTentative(1)?'暂定':'目标')+' '+store.startTarget+'%'+(gap===0?'，已达标':(gap>0?'，还差 ':'，超出 ')+Math.abs(gap).toFixed(2)+' 个百分点');
 }
@@ -697,7 +702,7 @@ function metricGuide(){
  '<dt>周均</dt><dd>周一至周日每天先算比例，再取 7 天平均值</dd>'+
  '<dt>悬停读数</dt><dd>逐日看当天人数，每周和关键节点看日均人数，人数取整</dd></dl>'+
  '<details class="more"><summary>关键节点和实验范围</summary>'+
- '<p>2027 Q1 发送率目标 '+targets[0]+'%，主入口创作发起率'+(isTentative(1)?'暂定':'目标')+' '+targets[1]+'%，悬停目标点对比最近完整周</p>'+
+ '<p>2027 Q1 发送率目标 '+targets[0]+'%，主入口创作发起率'+(targets[1]==null?'目标待定，虚线仅表示提升方向':(isTentative(1)?'暂定':'目标')+' '+targets[1]+'%，悬停目标点对比最近完整周')+'</p>'+
  '<p>2026 年 9/3 澳区上线，首周取 9/3–9，Q3 末取 9/24–30，缺失的日期不按 0 计算</p>'+
  '<p>12/17 启动 PE 优化与模型加速实验，取 12/10–16 与 12/21–27 的日均比例对比，澳区线上同时包含新旧链路</p>'+ranges+
  '<p>新链路的独立效果见下方 RoW 对照实验</p></details>';
