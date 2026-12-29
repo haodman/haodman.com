@@ -468,7 +468,7 @@ function render(){
   change.hidden=diff==null;
   change.innerHTML=diff==null?'':flat?'<b class="flat">持平</b>':'<b class="'+(diff<0?'down':'')+'">'+(diff<0?'↓ ':'↑ ')+Math.abs(diff).toFixed(2)+'</b><span>个百分点</span>';
   change.setAttribute('aria-label',diff==null?'暂无对比':cmp+(flat?'持平':pp(diff)));
-  const formula=k?'提交创作人数 ÷ 进入编辑器人数':'发送图片或表情包人数 ÷ 生成成功人数';
+  const formula=k?'提交创作人数 ÷ 进入编辑器人数':'发送图片或表情包人数 ÷ 生成成功人数<br>只计发送，不含收藏和保存（下载）';
   const compareRow=diff==null?'':'<div>'+cmp+'<b>'+pct(p.vals[k])+' → '+pct(v)+'</b></div>';
   const target=targets[k]==null?'':targets[k]+'%'+(isTentative(k)?'（暂定）':'');
   const distance=targets[k]==null?'待定':gap==null?'':gap===0?'已达标':(gap>0?'还差 ':'已超 ')+Math.abs(gap).toFixed(2)+' 个百分点';
@@ -710,13 +710,13 @@ function experiment(n){
  $('reduction').textContent=signed(b.diff[2])+'%';
  $('saved').textContent='少等 '+((a.ms-b.ms)/1000).toFixed(2)+' 秒';
  $('oldtime').textContent=ts(a);$('newtime').textContent=ts(b);$('bar').style.width=b.ms/a.ms*100+'%';
- const notes=['每万人 '+pair(a.actions*1e4,b.actions*1e4)+' 次\n按行为次数统计，区别于发送人数','每万名入组用户发起创作\n'+pair(a.create*1e4,b.create*1e4)+' 次','平均每次少等 '+((a.ms-b.ms)/1e3).toFixed(2)+' 秒\n耗时 ≥ 20 秒的任务 '+pct(a.slow*100)+' → '+pct(b.slow*100)];
+ const notes=['每万人 '+pair(a.actions*1e4,b.actions*1e4)+' 次\n图片分项未拆分具体动作\n整体口径含发送、主动收藏和保存（下载）','每万名入组用户发起创作\n'+pair(a.create*1e4,b.create*1e4)+' 次','平均每次少等 '+((a.ms-b.ms)/1e3).toFixed(2)+' 秒\n耗时 ≥ 20 秒的任务 '+pct(a.slow*100)+' → '+pct(b.slow*100)];
 
  [...items,$('timeread')].forEach((o,i)=>{
   if(i<2)o.innerHTML='<span class="label">'+names[i]+'</span><strong class="big">'+signed(b.diff[i])+'%</strong>';
   function explain(){const rc=o.getBoundingClientRect();tooltip('V0 → V'+n+'　'+(i===2?'显著缩短':'显著提升'),notes[i],rc.left+rc.width/2,rc.top,rc.bottom)}
   o.onpointerenter=e=>{if(e.pointerType==='mouse')explain()};o.onpointerleave=clear;
-  o.onfocus=()=>{if(o.matches(':focus-visible')&&!modal.open)explain()};o.onblur=clear;o.onclick=details;
+  o.onfocus=()=>{if(o.matches(':focus-visible')&&!modal.open)explain()};o.onblur=clear;o.onclick=()=>details(i===0);
   if(i===2){
    const bars=o.querySelectorAll('.ratebar');
    bars.forEach((bar,j)=>{bar.onpointerenter=e=>{if(e.pointerType==='mouse')showRoute(o,j?n:0)}});
@@ -827,7 +827,7 @@ function metricGuide(){
  }).join('');
  return '<div class="modalbar"><h3>单日计算<span class="region"> · 澳区 UV</span></h3><label class="daypick"><select id="exampleDay" aria-label="选择计算日期">'+dates+'</select><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></label></div>'+
  '<div id="equations" aria-live="polite">'+equations(exampleDay)+'</div>'+
- '<p class="explanation">效果满意度用发送率衡量，保存、收藏和下载不计入发送</p>'+
+ '<p class="explanation">效果满意度只看实际发送，不含主动收藏和保存（下载）</p>'+
  '<details class="more"><summary>UV 去重与周均计算</summary><dl class="rules"><dt>澳区 UV</dt><dd>澳区线上数据按 UTC 日统计，同一应用内每人只算一次，跨应用分别统计</dd>'+
  '<dt>周均</dt><dd>周一至周日每天先算比例，再取 7 天平均值</dd>'+
  '<dt>悬停读数</dt><dd>逐日看当天人数，每周和关键节点看日均人数，人数取整</dd></dl></details>'+
@@ -877,7 +877,7 @@ function definitions(tab='口径'){
  if(tab==='明细'||tab==='周报')bindRecaps();
 
 }
-function details(){
+function details(showActions=false){
  const n=version,a=exp[0],b=exp[n];
  const metric=(label,unit,value,i)=>'<span>'+label+'<small>'+unit+'</small></span><span>'+value(a)+'</span><span>'+value(b)+'</span><b class="'+(i===3?'neutral':'')+'">'+signed(b.diff[i])+'%</b>';
  const lift=i=>signed(b.diff[i],4)+'%';
@@ -890,8 +890,8 @@ function details(){
  metric('图片生成满意率','未达显著',v=>pct(v.imageRate*100),3)+'</div></div>'+
  '<p class="sample">绿色标出较 V0 显著改善的指标，V1 与 V2 暂无显著差异</p>'+
  '<details class="more"><summary>模型与链路<span class="route-tag">V'+n+' · '+rewriteModels[n]+'</span></summary>'+routeList(n)+'</details>'+
- '<details class="more"><summary>满意行为怎么算</summary><dl class="rules"><dt>人均次数</dt><dd>图片满意行为次数 ÷ 入组人数</dd><dt>图片满意率</dt><dd>图片满意行为次数 ÷ 图片结果卡片展现次数</dd><dt>澳区发送率</dt><dd>发送人数 ÷ 生成成功人数，仅计发送</dd></dl>'+
- '<p>整体创作满意行为含发送、下载和收藏，图片分项未列明具体动作，保存是否单独计数待确认</p></details>'+
+ '<details class="more"'+(showActions===true?' open':'')+'><summary>满意行为怎么算</summary><dl class="rules"><dt>人均次数</dt><dd>图片满意行为次数 ÷ 入组人数</dd><dt>图片满意率</dt><dd>图片满意行为次数 ÷ 图片结果卡片展现次数</dd><dt>澳区发送率</dt><dd>发送人数 ÷ 生成成功人数，仅计发送</dd></dl>'+
+ '<p>整体创作满意行为包括发送、主动收藏、保存（下载）三类，保存和下载是同一个动作</p><p>图片分项只提供满意行为总次数，未列出具体动作</p></details>'+
  '<details class="more"><summary>样本与原始数值</summary>'+
  '<p>每名入组用户的图片满意行为 '+pair(a.actions,b.actions,6)+' 次（'+lift(0)+'）<br>每名入组用户发起创作 '+pair(a.create,b.create,6)+' 次（'+lift(1)+'）<br>整体创作满意行为 '+pair(a.allActions,b.allActions,6)+' 次 / 人（'+lift(4)+'）</p>'+
  '<p>2026/12/25 重开后独立统计，未合并首轮数据<br>V0 入组 '+fmt(a.users)+' 人，V'+n+' 入组 '+fmt(b.users)+' 人<br>相对变化使用实验原始结果，显著性水平为 5%</p></details>');
