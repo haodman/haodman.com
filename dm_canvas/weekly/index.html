@@ -163,6 +163,13 @@ dialog:has(#sections) #body{display:flex;flex-direction:column;min-height:0;flex
 .result .readout .count{color:var(--ink);font-weight:560;text-align:right}
 .result .readout .count i{font-weight:400;font-style:normal;color:#546674}
 .period{white-space:nowrap}
+.panel[id^="panel"] .topline{container-type:inline-size}
+.metric-name{display:inline-flex;align-items:center;white-space:nowrap}
+.metric-name small{font-size:12px;font-weight:450;color:var(--dim);letter-spacing:0}
+.metric-name .scope{margin-left:8px;line-height:20px;padding:0 7px;border-radius:6px;background:#eef4fe;color:#315e9b}
+@container (max-width:355px){.period .phase{display:none}}
+@container (max-width:310px){.metric-name small{font-size:11px}.period{font-size:11px}.topline h2{font-size:14px;gap:5px}}
+@container (max-width:279px){.topline h2 .icon{display:none}}
 @container (max-width:340px){.readout .context{display:none}.readout.counts:not([hidden]){column-gap:8px}}
 @container (max-width:290px){.readout .expand-label{display:none}}
 
@@ -342,6 +349,15 @@ function tooltip(title,txt,x,y,bottom){
 }
 
 const labels=['生成成功后发送率','主入口创作发起率'], targets=[store.target,store.startTarget];
+const metricNames=['效果满意度','创作发起率'], qualifiers=['（'+labels[0]+'）','主入口'];
+const reportNames=[metricNames[0]+qualifiers[0],metricNames[1]+'（'+qualifiers[1]+'）'];
+function periodText(el,s){
+ const i=s.indexOf(' · ');
+ if(i<0){el.textContent=s;return}
+ const phase=document.createElement('span');
+ phase.className='phase';phase.textContent=s.slice(0,i)+' ·\u00a0';
+ el.replaceChildren(phase,s.slice(i+3));
+}
 const isTentative=k=>k===1&&store.startTargetTentative;
 const launch='2026-09-03', rows=store.rows;
 const first=rows[0][0], last=rows[rows.length-1][0];
@@ -381,8 +397,11 @@ function render(){
  const {data,i,q,p}=indices();
  for(const k of [0,1]){
   const v=q.vals[k],diff=compare(q,p,k);
-  $('title'+k).textContent=labels[k];$('current'+k).textContent=v==null?'—':pct(v);
-  $('period'+k).textContent=mode==='key'?'启动后 · '+q.span:q.span;
+  const title=$('title'+k),sub=document.createElement('small');
+  sub.textContent=qualifiers[k];if(k)sub.className='scope';
+  title.className='metric-name';title.replaceChildren(metricNames[k],sub);
+  $('current'+k).textContent=v==null?'—':pct(v);
+  periodText($('period'+k),mode==='key'?'启动后 · '+q.span:q.span);
   const cmp={key:'较实验前',weeks:'较上周',days:'较昨日'}[mode];
   const gap=targets[k]==null||v==null?null:+(targets[k]-v).toFixed(2);
   const tgt=gap!=null?'<span>'+(gap>0?'距':gap<0?'超':'已达')+(isTentative(k)?'暂定':'')+'目标'+(gap===0?'':' '+Math.abs(gap).toFixed(2)+' 个百分点')+'</span>':'';
@@ -468,10 +487,10 @@ function draw(k,arr,active){
  }
  g+='<g class="mark"><path d="M0 4V'+base+'" stroke="#adbac4" stroke-dasharray="3 3"/><circle class="halo" r="9.5" fill-opacity=".13"/><circle r="5" stroke="white" stroke-width="2" fill="'+color+'"/></g>';
  el.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+g+'</svg>';
- el.setAttribute('aria-label',labels[k]+'，按左右键查看各节点');
+ el.setAttribute('aria-label',reportNames[k]+'，按左右键查看各节点');
  el.setAttribute('aria-valuemin','0');el.setAttribute('aria-valuemax',String(m-1));
  const marker=el.querySelector('.mark');
- const box=$('readout'+k),dateLabel=$('period'+k),restDate=dateLabel.textContent;
+ const box=$('readout'+k),dateLabel=$('period'+k),restDate=dateLabel.textContent.replace('\u00a0',' ');
  const current=$('current'+k),restValue=current.textContent;
  const field=k?'发起率':'发送率';
  const pairLines=(primary,secondary)=>'<b>'+primary+'</b><span>'+secondary+'</span>';
@@ -490,7 +509,7 @@ function draw(k,arr,active){
   if(selected===-1)return;
   show(active,false);
   box.hidden=true;box.parentElement.classList.remove('inspecting');
-  current.textContent=restValue;dateLabel.textContent=restDate;selected=-1;
+  current.textContent=restValue;periodText(dateLabel,restDate);selected=-1;
  }
  function inspect(j){
   if(selected===j)return;
@@ -512,7 +531,7 @@ function draw(k,arr,active){
         count(mean+(k?'发起创作':'发送图片'),q.counts[offset+1]);
   }
   current.textContent=value==null?'—':pct(value);
-  dateLabel.textContent=when;
+  periodText(dateLabel,when);
   box.innerHTML=html;box.parentElement.classList.add('inspecting');box.hidden=false;
   el.setAttribute('aria-describedby',box.id);
  }
@@ -617,7 +636,7 @@ function weeklyCopy(i){
  if(!week)return '暂无完整周';
  if(!week.valid)return week.span+' 的数据不满七天，暂不作周对比';
  const title='DM Canvas · 澳区 '+week.d.slice(0,4)+'/'+week.span+' · '+(prior?.valid?'日均环比':'7 天日均');
- return [title,...labels.map((label,k)=>{
+ return [title,...reportNames.map((label,k)=>{
   const diff=compare(week,prior,k),value=pct(week.vals[k]);
   if(diff==null)return label+' '+value;
   return label+' '+pct(prior.vals[k])+' → '+value+'（'+(Math.abs(diff)<.005?'持平':pp(diff))+'）';
@@ -697,7 +716,7 @@ function metricGuide(){
  }).join('');
  return '<div class="modalbar"><h3>单日计算<span class="region"> · 澳区 UV</span></h3><label class="daypick"><select id="exampleDay" aria-label="选择计算日期">'+dates+'</select><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></label></div>'+
  '<div id="equations" aria-live="polite">'+equations(exampleDay)+'</div>'+
- '<p class="explanation">只统计实际发出的 AI 图片和表情包，保存、收藏、下载不计入发送</p>'+
+ '<p class="explanation">用生成成功后发送率衡量效果满意度，仅统计实际发出的 AI 图片和表情包，保存、收藏、下载不计入发送</p>'+
  '<dl class="rules"><dt>人数</dt><dd>按 UTC 日统计，同一应用内每人只算一次，跨应用分别统计</dd>'+
  '<dt>周均</dt><dd>周一至周日每天先算比例，再取 7 天平均值</dd>'+
  '<dt>悬停读数</dt><dd>逐日看当天人数，每周和关键节点看日均人数，人数取整</dd></dl>'+
